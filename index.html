@@ -352,6 +352,8 @@ async function trkConnect(done){const k=trkCfg();if(!k.id){toast('Enter the Trak
 let trkBusy=0,trkT=0;
 // ---- Trakt cache (IndexedDB, incremental via last_activities): watched movies and episodes, watchlist, dropped shows ----
 const trkIdb=(k,v)=>new Promise(res=>{try{const o=indexedDB.open('vault-trk',1);o.onupgradeneeded=()=>o.result.createObjectStore('kv');o.onerror=()=>res(null);o.onsuccess=()=>{const d=o.result,tx=d.transaction('kv',v===undefined?'readonly':'readwrite'),st=tx.objectStore('kv'),r=v===undefined?st.get(k):v===null?st.delete(k):st.put(v,k);r.onsuccess=()=>res(r.result===undefined?null:r.result);r.onerror=()=>res(null);tx.oncomplete=()=>d.close()}}catch(e){res(null)}});
+const trkEw=e=>e.completed!==undefined?!!e.completed:(e.plays!==undefined?e.plays>0:true);
+async function trkShows(){let r=await trkPaged('/sync/watched/shows?extended=progress',100);if(r.length&&!r.some(x=>(x.seasons||[]).length))r=await trkPaged('/sync/watched/shows',100);return r}
 let trkCb=0,TW=null;trkIdb('c').then(c=>{TW=c}).catch(()=>{});
 function tnx(t){if(!TW||!t.imdb)return'';const x=TW.sh&&TW.sh[t.imdb],o=[];
  if(TW.wl&&TW.wl[t.imdb]&&!x&&!t.watched)o.push('On your Trakt watchlist');
@@ -359,13 +361,13 @@ function tnx(t){if(!TW||!t.imdb)return'';const x=TW.sh&&TW.sh[t.imdb],o=[];
   if(!nx){const w=x.w;nx=t.sn&&w[0]===t.sn&&t.se&&w[1]>=t.se?null:[w[0],w[1]+1]}
   if(nx)o.push('Next to watch S'+p2(nx[0])+'E'+p2(nx[1]))}
  return o.map(z=>`<div class="mu" style="margin-top:10px;font-size:14px">${esc(z)}</div>`).join('')}
-async function trkCache(force){if(trkCb||!trkOK())return null;trkCb=1;const t0=Date.now();let C=(await trkIdb('c'))||{};C.act=force?{}:(C.act||{});['mv','sh','wl'].forEach(k=>C[k]=C[k]||{});C.dr=C.dr||[];C.log=C.log||[];const ch=[];
+async function trkCache(force){if(trkCb||!trkOK())return null;trkCb=1;const t0=Date.now();let C=(await trkIdb('c'))||{};C.act=force||C.v!==2?{}:(C.act||{});['mv','sh','wl'].forEach(k=>C[k]=C[k]||{});C.dr=C.dr||[];C.log=C.log||[];const ch=[];
  try{const a=await(await trkReq('/sync/last_activities')).json(),p=C.act,g=(o,k)=>(o&&o[k])||'',df=(x,y,ks)=>ks.some(k=>g(a[x],k)!==g(p[x],k));
   if(df('movies','',['watched_at'])){const r=await trkPaged('/sync/watched/movies',250),M={};r.forEach(x=>{const i=x.movie&&x.movie.ids&&x.movie.ids.imdb;if(i)M[i]=Date.parse(x.last_watched_at)||0});C.mv=M;ch.push('movies')}
-  if(df('episodes','',['watched_at'])||df('shows','',['hidden_at','dropped_at'])||!Object.keys(p).length){const r=await trkPaged('/sync/watched/shows',100),H={};r.forEach(x=>{const i=x.show&&x.show.ids&&x.show.ids.imdb;if(!i)return;let c=0,w=null;const s={};(x.seasons||[]).forEach(se=>{if(!se.number)return;s[se.number]=(se.episodes||[]).map(e=>e.number);(se.episodes||[]).forEach(ep=>{c++;if(!w||se.number>w[0]||(se.number===w[0]&&ep.number>w[1]))w=[se.number,ep.number]})});H[i]={c,w,at:Date.parse(x.last_watched_at)||0,s}});C.sh=H;ch.push('shows');
+  if(df('episodes','',['watched_at'])||df('shows','',['hidden_at','dropped_at'])||!Object.keys(p).length){const r=await trkShows(),H={};r.forEach(x=>{const i=x.show&&x.show.ids&&x.show.ids.imdb;if(!i)return;let c=0,w=null;const s={};(x.seasons||[]).forEach(se=>{if(!se.number)return;s[se.number]=(se.episodes||[]).filter(trkEw).map(e=>e.number);(se.episodes||[]).filter(trkEw).forEach(ep=>{c++;if(!w||se.number>w[0]||(se.number===w[0]&&ep.number>w[1]))w=[se.number,ep.number]})});H[i]={c,w,at:Date.parse(x.last_watched_at)||0,s}});C.sh=H;ch.push('shows');
    let d=[];try{d=(await trkPaged('/users/hidden/dropped?type=show',100)).map(x=>x.show&&x.show.ids&&x.show.ids.imdb).filter(Boolean)}catch(e){if(e.code===401||e.code===403)throw e}C.dr=d;ch.push('dropped')}
   if(df('movies','',['watchlisted_at'])||df('shows','',['watchlisted_at'])){const W={};for(const t of['movies','shows']){const r=await trkPaged('/sync/watchlist/'+t,250);r.forEach(x=>{const i=x[t==='movies'?'movie':'show']&&x[t==='movies'?'movie':'show'].ids&&x[t==='movies'?'movie':'show'].ids.imdb;if(i)W[i]=t==='movies'?'m':'s'})}C.wl=W;ch.push('watchlist')}
-  C.act=a;C.ts=Date.now();C.log.unshift({t:C.ts,ok:1,ms:C.ts-t0,m:ch.length?'Updated '+ch.join(', '):'Nothing new'});C.log=C.log.slice(0,20);await trkIdb('c',C);TW=C;return C}
+  C.act=a;C.v=2;C.ts=Date.now();C.log.unshift({t:C.ts,ok:1,ms:C.ts-t0,m:ch.length?'Updated '+ch.join(', '):'Nothing new'});C.log=C.log.slice(0,20);await trkIdb('c',C);TW=C;return C}
  catch(e){C.log.unshift({t:Date.now(),ok:0,ms:Date.now()-t0,m:trkNet(e)});C.log=C.log.slice(0,20);await trkIdb('c',C);return null}finally{trkCb=0}}
 async function trkPanel(){const el=$('#tpn');if(!el)return;const C=await trkIdb('c'),on=trkOK(),n=o=>Object.keys(o||{}).length,T=LS('trk'),ep=C?Object.values(C.sh||{}).reduce((q,x)=>q+(x.c||0),0):0;
  const nm=i=>{const T2=(S&&S.titles)||{},k=Object.keys(T2).find(x=>T2[x].imdb===i);return k?T2[k].title:i};
@@ -374,9 +376,9 @@ async function trkPanel(){const el=$('#tpn');if(!el)return;const C=await trkIdb(
  $('#tsy').onclick=()=>run(0);$('#trb').onclick=()=>run(1);
  $('#tdl').onclick=()=>{const v=$('#tdv');v.hidden=!v.hidden;v.innerHTML=C&&C.dr&&C.dr.length?C.dr.map(i=>esc(nm(i))).join('<br>'):'No dropped shows.'}}
 async function trkRefresh(silent){if(trkBusy||!trkOK()||!S)return false;trkBusy=1;try{
-  const mv=await trkPaged('/sync/watched/movies',250),sh=await trkPaged('/sync/watched/shows',100);let dr=[];try{dr=await trkPaged('/users/hidden/dropped?type=show',100)}catch(e){if(e.code===401||e.code===403)throw e}
+  const mv=await trkPaged('/sync/watched/movies',250),sh=await trkShows();let dr=[];try{dr=await trkPaged('/users/hidden/dropped?type=show',100)}catch(e){if(e.code===401||e.code===403)throw e}
   const M={},H={},R=new Set();mv.forEach(x=>{const i=x.movie&&x.movie.ids&&x.movie.ids.imdb;if(i)M[i]=Date.parse(x.last_watched_at)||Date.now()});
-  sh.forEach(x=>{const i=x.show&&x.show.ids&&x.show.ids.imdb;if(!i)return;let c=0,w=null;(x.seasons||[]).forEach(se=>{if(!se.number)return;(se.episodes||[]).forEach(ep=>{c++;if(!w||se.number>w[0]||(se.number===w[0]&&ep.number>w[1]))w=[se.number,ep.number]})});H[i]={c,w,at:Date.parse(x.last_watched_at)||0}});
+  sh.forEach(x=>{const i=x.show&&x.show.ids&&x.show.ids.imdb;if(!i)return;let c=0,w=null;(x.seasons||[]).forEach(se=>{if(!se.number)return;(se.episodes||[]).filter(trkEw).forEach(ep=>{c++;if(!w||se.number>w[0]||(se.number===w[0]&&ep.number>w[1]))w=[se.number,ep.number]})});H[i]={c,w,at:Date.parse(x.last_watched_at)||0}});
   dr.forEach(x=>{const i=x.show&&x.show.ids&&x.show.ids.imdb;if(i)R.add(i)});
   const m={},ts=Date.now();let nm=0,ns=0;
   for(const k in S.titles){const t=S.titles[k];if(!t||!t.imdb)continue;
