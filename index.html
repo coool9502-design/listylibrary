@@ -243,7 +243,7 @@ function applyOp(d,op){
  if(op.o==='add'){if(!l.items.includes(k))l.items.push(k);if(!d.titles[k]&&op.item){const it=op.item;d.titles[k]={title:it.title,year:+it.year||0,rating:+it.rating||0,kind:/^tv:/.test(k)?'tv':'movie',overview:it.overview||'',poster:it.cover||'',director:'',gl:String(it.genre||'').split(', ').filter(Boolean).slice(0,3),ls:[]}}ls(true)}
  else if(op.o==='del'){l.items=l.items.filter(x=>x!==k);ls(false)}}
 function ovApply(t,e){t.tk=e.tk||'';t.watched=!!e.watched;t.wat=e.wat||0;if(e.wu)t.wu=e.wu;else delete t.wu;if(e.dr)t.dr=1;else delete t.dr}
-function mk(s){const d=JSON.parse(JSON.stringify(s)),ov=LS('tov'),su=s.updated||0;if(ov&&ov.m)for(const k in ov.m){const t=d.titles[k],e=ov.m[k];if(t&&e&&e.ts>su)ovApply(t,e)}(LS('ops')||[]).forEach(o=>applyOp(d,o));{const c=LS('cfg')||{};if(!d.tm&&c.tmk)d.tm=c.tmk;if(!d.om&&c.omk)d.om=c.omk}lsApply(d,s);enrApply(d,s);return d}
+function mk(s){const d=JSON.parse(JSON.stringify(s)),ov=LS('tov'),su=s.updated||0;if(ov&&ov.m)for(const k in ov.m){const t=d.titles[k],e=ov.m[k];if(t&&e&&e.ts>su)ovApply(t,e)}(LS('ops')||[]).forEach(o=>applyOp(d,o));if(ov&&ov.m)for(const k in ov.m){if(s.titles[k])continue;const t=d.titles[k],e=ov.m[k];if(t&&e)ovApply(t,e)}{const c=LS('cfg')||{};if(!d.tm&&c.tmk)d.tm=c.tmk;if(!d.om&&c.omk)d.om=c.omk}lsApply(d,s);enrApply(d,s);return d}
 const trkMsg=()=>trkOK()?'Connected to Trakt. '+(LS('tlast')?'Last refresh '+ago(LS('tlast'))+'.':'Not refreshed yet.'):'Not connected. Marking watched goes through the laptop.';
 const pendMsg=()=>{const lp=Object.keys((LS('lsp')||{}).L||{}).length,m=pendMsg0(),sh=LS('lsx')?' Lists use the shared lists file.':'';return lp?(m.startsWith('No ')?'':m+' ')+lp+' list change'+(lp>1?'s':'')+' waiting to upload.'+sh:m+sh};
 const pendMsg0=()=>{const P=LS('ops')||[],u=P.filter(o=>!o.up).length;return P.length?`${P.length} phone edit${P.length>1?'s':''} waiting for the laptop's next Resync`+(u?` (${u} not uploaded yet)`:''):'No phone edits waiting.'};
@@ -375,14 +375,14 @@ async function trkCache(force){if(trkCb||!trkOK())return null;trkCb=1;const t0=D
  catch(e){C.log.unshift({t:Date.now(),ok:0,ms:Date.now()-t0,m:trkNet(e)});C.log=C.log.slice(0,20);await trkIdb('c',C);return null}finally{trkCb=0}}
 // overlay for the library titles, built from the Trakt cache (one source of truth, same rules as before)
 function trkOv(C){const m={},ts=Date.now(),R=new Set(C.dr||[]);let nm=0,ns=0;
- for(const k in S.titles){const t0=S.titles[k],dt=(typeof D!=='undefined'&&D&&D.titles&&D.titles[k])||{},t=t0&&Object.assign({},t0,{imdb:t0.imdb||dt.imdb,ep:t0.ep||dt.ep});if(!t||!t.imdb)continue;
+ const DT=(typeof D!=='undefined'&&D&&D.titles)||{};for(const k of new Set(Object.keys(S.titles).concat(Object.keys(DT)))){const dt=DT[k]||{},t0=S.titles[k]||dt,t=Object.assign({},t0,{imdb:t0.imdb||dt.imdb,ep:t0.ep||dt.ep});if(!t.imdb)continue;
   if(t.kind==='tv'){const e=C.sh[t.imdb],c=e?e.c:0,tot=t.ep||0,k2=!c?'':(tot>0&&c>=tot?'w':'p');if(c)ns++;m[k]={tk:k2,watched:k2==='w',wat:e?e.at:0,wu:e&&e.w,dr:k2==='p'&&R.has(t.imdb)?1:0,ts}}
   else{const a=C.mv[t.imdb];if(a)nm++;m[k]={tk:a?'w':'',watched:!!a,wat:a||0,ts}}}
  const po=LS('tov');if(!ns&&po&&po.m&&Object.keys(po.m).some(k=>{const q=po.m[k],t=S.titles[k];return q&&q.tk&&t&&t.kind==='tv'}))return null;
  LS('tov',{m});LS('tlast',ts);D=mk(S);return[nm,ns]}
 async function trkPanel(){const el=$('#tpn');if(!el)return;const C=await trkIdb('c'),on=trkOK(),n=o=>Object.keys(o||{}).length,T=LS('trk'),ep=C?Object.values(C.sh||{}).reduce((q,x)=>q+(x.c||0),0):0;
  const nm=i=>{const T2=(S&&S.titles)||{},k=Object.keys(T2).find(x=>T2[x].imdb===i);return k?T2[k].title:i};
- el.innerHTML='<h3>Trakt cache <small style="opacity:.5">build 7</small></h3>'+(!on?'<div class="msg">Connect Trakt above to build the cache.</div>':'<div class="msg">Signed in until '+esc(new Date(T.exp).toLocaleDateString())+(C&&C.ts?' · last sync '+esc(ago(C.ts)):' · not synced yet')+'</div>'+(C&&C.ts?'<div class="msg">'+n(C.mv)+' watched movies · '+n(C.sh)+' shows ('+ep+' episodes) · '+(C.dr||[]).length+' dropped · '+n(C.wl)+' on watchlist</div>':'')+'<button class="btn g" id="tsy">Sync now</button><button class="btn g" id="trb">Rebuild all</button><button class="btn g" id="tdl">Show dropped shows</button><button class="btn g" id="tsm">Show raw Trakt sample</button><div class="msg" id="tdv" hidden></div>'+(C&&C.log&&C.log.length?'<label>Last results</label>'+C.log.map(x=>'<div class="msg">'+(x.ok?'✓ ':'✗ ')+esc(new Date(x.t).toLocaleString())+' · '+esc(x.m)+(x.ms?' · '+(x.ms/1000).toFixed(1)+'s':'')+'</div>').join(''):''));
+ el.innerHTML='<h3>Trakt cache <small style="opacity:.5">build 8</small></h3>'+(!on?'<div class="msg">Connect Trakt above to build the cache.</div>':'<div class="msg">Signed in until '+esc(new Date(T.exp).toLocaleDateString())+(C&&C.ts?' · last sync '+esc(ago(C.ts)):' · not synced yet')+'</div>'+(C&&C.ts?'<div class="msg">'+n(C.mv)+' watched movies · '+n(C.sh)+' shows ('+ep+' episodes) · '+(C.dr||[]).length+' dropped · '+n(C.wl)+' on watchlist</div>':'')+'<button class="btn g" id="tsy">Sync now</button><button class="btn g" id="trb">Rebuild all</button><button class="btn g" id="tdl">Show dropped shows</button><button class="btn g" id="tsm">Show raw Trakt sample</button><div class="msg" id="tdv" hidden></div>'+(C&&C.log&&C.log.length?'<label>Last results</label>'+C.log.map(x=>'<div class="msg">'+(x.ok?'✓ ':'✗ ')+esc(new Date(x.t).toLocaleString())+' · '+esc(x.m)+(x.ms?' · '+(x.ms/1000).toFixed(1)+'s':'')+'</div>').join(''):''));
  if(!on)return;const run=async f=>{$('#tsy').disabled=$('#trb').disabled=true;$('#tsy').textContent='Syncing…';await trkCache(f);trkPanel()};
  $('#tsy').onclick=()=>run(0);$('#trb').onclick=()=>run(1);
  $('#tsm').onclick=()=>{const v=$('#tdv');v.hidden=false;v.textContent=C&&C.sm?C.sm:'No sample yet.'};$('#tdl').onclick=()=>{const v=$('#tdv');v.hidden=!v.hidden;v.innerHTML=C&&C.dr&&C.dr.length?C.dr.map(i=>esc(nm(i))).join('<br>'):'No dropped shows.'}}
@@ -501,13 +501,13 @@ async function enrRun(){if(enrBusy){enrAgain=1;return}if(typeof demo!=='undefine
    const left=Math.max(0,500-omUsed());more+=Math.max(0,due2.length-Math.min(25,left));const q2=due2.slice(0,Math.min(25,left));let bad=0;
    const w2=async()=>{while(q2.length&&bad<3){const k=q2.shift();try{omCount();const o=await enrOm(D.titles[k].imdb);M[k]=Object.assign(M[k]||{},{ot:Date.now(),o:o||undefined});ch++}catch(x){if(x==='lim'){LS('omoff',Date.now()+6*H);q2.length=0;return}if(x==='key'){LS('omoff',Date.now()+24*H);q2.length=0;return}bad++}}};
    await Promise.all([w2(),w2()]);sv();if(ch)D=mk(S)}
-  if(ch)enrDraw()}catch(x){}
+  if(ch){enrDraw();if(trkOK())trkSoon()}}catch(x){}
  enrBusy=0;if(enrAgain){enrAgain=0;enrKick(500)}else if(more&&ch&&enrLoops++<10)enrKick(4000)}
 addEventListener('hashchange',()=>route());
 route();if(cfgOK())sync().then(r=>{if(r===true&&!/settings/.test(location.hash))route(true)});addEventListener('online',()=>{flush();lsFlush()});
 addEventListener('visibilitychange',()=>{if(!document.hidden){flush();lsFlush()}if(!document.hidden&&cfgOK())sync().then(r=>{if(r===true&&!/settings|title/.test(location.hash))route(true)})});
 setTimeout(()=>enrKick(0),3000);addEventListener('visibilitychange',()=>{if(!document.hidden)enrKick(3000)});
-if(LS('tb')!==7){LS('tlast',0);LS('tb',7)}
+if(LS('tb')!==8){LS('tlast',0);LS('tb',8)}
 const trkStale=()=>trkOK()&&S&&(Date.now()-(LS('tlast')||0)>216e5||(S.updated||0)>(LS('tlast')||0));setTimeout(()=>{if(trkStale())trkRefresh(true)},2500);addEventListener('visibilitychange',()=>{if(!document.hidden&&trkStale())trkRefresh(true)});
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script></body></html>
