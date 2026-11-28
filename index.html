@@ -224,7 +224,7 @@ function url(s){const m=s.url.match(/drive\.google\.com\/(?:file\/d\/|open\?id=|
 const ub=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 async function unseal(j,pw){const km=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:ub(j.s),iterations:j.it||200000,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,['decrypt']);let raw=new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:ub(j.i)},key,ub(j.d)));if(j.c)raw=new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());return JSON.parse(new TextDecoder().decode(raw))}
 const cfgOK=()=>{const s=LS('cfg')||{};return !!(s.url||s.pw)};
-async function sync(){const s=LS('cfg');if(!s||!(s.url||s.pw))return'Enter the passphrase first.';try{const u=url({url:s.url||'snapshot.enc',key:s.key});const r=await fetch(u+(/alt=media/.test(u)?'':(u.includes('?')?'&':'?')+'_='+Date.now()),{cache:'no-store'});if(r.status===404)return'No snapshot uploaded yet. Run Phone sync on the laptop first.';if(!r.ok)return'Could not load the file (HTTP '+r.status+').';let j=await r.json();if(j.d&&j.s&&j.i){if(!s.pw)return'This snapshot is encrypted. Enter the passphrase.';try{j=await unseal(j,s.pw)}catch(e){return'Wrong passphrase, or the file is damaged.'}}if(!j.lists||!j.titles)return'This file is not a Vault snapshot.';LS('snap',j);S=j;const A=new Set(j.ack||[]);LS('ops',(LS('ops')||[]).filter(o=>!A.has(o.id)));favMig();D=mk(S);demo=false;flush();enrKick(800);return true}catch(e){return'Could not reach the link. Check it is shared publicly.'}}
+async function sync(){const s=LS('cfg');if(!s||!(s.url||s.pw))return'Enter the passphrase first.';try{const u=url({url:s.url||'snapshot.enc',key:s.key});const r=await fetch(u+(/alt=media/.test(u)?'':(u.includes('?')?'&':'?')+'_='+Date.now()),{cache:'no-store'});if(r.status===404)return'No snapshot uploaded yet. Run Phone sync on the laptop first.';if(!r.ok)return'Could not load the file (HTTP '+r.status+').';let j=await r.json();if(j.d&&j.s&&j.i){if(!s.pw)return'This snapshot is encrypted. Enter the passphrase.';try{j=await unseal(j,s.pw)}catch(e){return'Wrong passphrase, or the file is damaged.'}}if(!j.lists||!j.titles)return'This file is not a Vault snapshot.';LS('snap',j);S=j;const A=new Set(j.ack||[]);LS('ops',(LS('ops')||[]).filter(o=>!A.has(o.id)));await lsPull();favMig();D=mk(S);demo=false;flush();lsFlush();enrKick(800);return true}catch(e){return'Could not reach the link. Check it is shared publicly.'}}
 // ---- phone edits: add / remove a title from a list (saved as phone-edits.enc in the GitHub repo, applied by the laptop on its next Resync) ----
 const ELIG=/^(movie|tv):\d+$/,GN={28:'Action',12:'Adventure',16:'Animation',35:'Comedy',80:'Crime',99:'Documentary',18:'Drama',10751:'Family',14:'Fantasy',36:'History',27:'Horror',10402:'Music',9648:'Mystery',10749:'Romance',878:'Science Fiction',10770:'TV Movie',53:'Thriller',10752:'War',37:'Western',10759:'Action & Adventure',10762:'Kids',10763:'News',10764:'Reality',10765:'Sci-Fi & Fantasy',10766:'Soap',10767:'Talk',10768:'War & Politics'};
 function repoOf(c){if(c&&c.repo)return c.repo;const h=location.hostname;if(!/\.github\.io$/.test(h))return'';let g=location.pathname.split('/')[1]||'';if(!g||/\./.test(g))g=h;return h.split('.')[0]+'/'+g}
@@ -243,13 +243,56 @@ function applyOp(d,op){
  if(op.o==='add'){if(!l.items.includes(k))l.items.push(k);if(!d.titles[k]&&op.item){const it=op.item;d.titles[k]={title:it.title,year:+it.year||0,rating:+it.rating||0,kind:/^tv:/.test(k)?'tv':'movie',overview:it.overview||'',poster:it.cover||'',director:'',gl:String(it.genre||'').split(', ').filter(Boolean).slice(0,3),ls:[]}}ls(true)}
  else if(op.o==='del'){l.items=l.items.filter(x=>x!==k);ls(false)}}
 function ovApply(t,e){t.tk=e.tk||'';t.watched=!!e.watched;t.wat=e.wat||0;if(e.wu)t.wu=e.wu;else delete t.wu;if(e.dr)t.dr=1;else delete t.dr}
-function mk(s){const d=JSON.parse(JSON.stringify(s)),ov=LS('tov'),su=s.updated||0;if(ov&&ov.m)for(const k in ov.m){const t=d.titles[k],e=ov.m[k];if(t&&e&&e.ts>su)ovApply(t,e)}(LS('ops')||[]).forEach(o=>applyOp(d,o));enrApply(d,s);return d}
+function mk(s){const d=JSON.parse(JSON.stringify(s)),ov=LS('tov'),su=s.updated||0;if(ov&&ov.m)for(const k in ov.m){const t=d.titles[k],e=ov.m[k];if(t&&e&&e.ts>su)ovApply(t,e)}(LS('ops')||[]).forEach(o=>applyOp(d,o));lsApply(d,s);enrApply(d,s);return d}
 const trkMsg=()=>trkOK()?'Connected to Trakt. '+(LS('tlast')?'Last refresh '+ago(LS('tlast'))+'.':'Not refreshed yet.'):'Not connected. Marking watched goes through the laptop.';
-const pendMsg=()=>{const P=LS('ops')||[],u=P.filter(o=>!o.up).length;return P.length?`${P.length} phone edit${P.length>1?'s':''} waiting for the laptop's next Resync`+(u?` (${u} not uploaded yet)`:''):'No phone edits waiting.'};
+const pendMsg=()=>{const lp=Object.keys((LS('lsp')||{}).L||{}).length,m=pendMsg0(),sh=LS('lsx')?' Lists use the shared lists file.':'';return lp?(m.startsWith('No ')?'':m+' ')+lp+' list change'+(lp>1?'s':'')+' waiting to upload.'+sh:m+sh};
+const pendMsg0=()=>{const P=LS('ops')||[],u=P.filter(o=>!o.up).length;return P.length?`${P.length} phone edit${P.length>1?'s':''} waiting for the laptop's next Resync`+(u?` (${u} not uploaded yet)`:''):'No phone edits waiting.'};
 let tt=0;function toast(m,undo){let e=$('#ts');if(!e){e=document.createElement('div');e.id='ts';e.className='ts';document.body.appendChild(e)}e.innerHTML=`<span>${esc(m)}</span>${undo?'<button>Undo</button>':''}`;e.classList.add('on');if(undo)e.querySelector('button').onclick=()=>{e.classList.remove('on');undo()};clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),undo?6000:4000)}
 const b64=u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode.apply(null,u.subarray(i,i+32768));return btoa(s)};
 async function seal(o,pw){let raw=new TextEncoder().encode(JSON.stringify(o)),c=0;if(typeof CompressionStream==='function'){raw=new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer());c=1}const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12)),km=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']),key=await crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:200000,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,['encrypt']);const ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},key,raw));return JSON.stringify({v:1,c,it:200000,s:b64(salt),i:b64(iv),d:b64(ct)})}
 const gh=(m,b,c)=>fetch('https://api.github.com/repos/'+repoOf(c)+'/contents/phone-edits.enc',{method:m,cache:'no-store',headers:Object.assign({Authorization:'Bearer '+c.tok,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'},b?{'Content-Type':'application/json'}:{}),body:b?JSON.stringify(b):undefined});
+// ---- 1.51: lists live in one shared file (lists.enc) that the laptop and this phone both read and write; the newest change per list name / tags / delete / title wins. Used once the laptop has created the file; before that the old phone-edits path below stays in use. ----
+function ghx(f,m,b,c){return fetch('https://api.github.com/repos/'+repoOf(c)+'/contents/'+f,{method:m,cache:'no-store',headers:Object.assign({Authorization:'Bearer '+c.tok,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'},b?{'Content-Type':'application/json'}:{}),body:b?JSON.stringify(b):undefined})}
+function lsAbsorb(M,D){const ML=M.L||(M.L={});
+ for(const id of Object.keys(D.L||{})){const d=D.L[id],m=ML[id]||(ML[id]={});
+  if(d.n!==undefined&&(m.n===undefined||(d.nt||0)>(m.nt||0))){m.n=d.n;m.nt=d.nt||0}
+  if(d.tg!==undefined&&(m.tg===undefined||(d.gt||0)>(m.gt||0))){m.tg=d.tg;m.gt=d.gt||0}
+  if(d.k&&!m.k)m.k=d.k;if(d.c)m.c=m.c?Math.min(m.c,d.c):d.c;if(d.ph)m.ph=1;if(d.d)m.d=Math.max(m.d||0,d.d);
+  const I=m.I||(m.I={});for(const k of Object.keys(d.I||{})){const a=I[k],b=d.I[k];if(a===undefined||Math.abs(b)>Math.abs(a)||(Math.abs(b)===Math.abs(a)&&b<0))I[k]=b}
+  if(d.X){const X=m.X||(m.X={});for(const k of Object.keys(d.X))if(!X[k])X[k]=d.X[k]}}
+ return M}
+function lsPend(id,f,v){const P=LS('lsp'),l=P&&P.L&&P.L[id];return !!(l&&(f==='I'?l.I&&l.I[v[0]]===v[1]:l[f]===v))}
+function lsApply(d,s){try{if(!LS('lsx'))return;const M=LS('lsd');if(!M||!M.L)return;const su=s.lm!==undefined?s.lm:(s.updated||0);
+ for(const id of Object.keys(M.L)){const m=M.L[id];if(!m)continue;
+  if(m.d){applyOp(d,{o:'dellist',list:id});continue}
+  let l=(d.lists||[]).find(x=>x.id===id);
+  if(!l){if(!m.n||!m.ph)continue;applyOp(d,{o:'newlist',list:id,name:m.n,kind:m.k,tags:m.tg});l=(d.lists||[]).find(x=>x.id===id);if(!l)continue}
+  else{
+   if(m.n&&l.name!==m.n&&((m.nt||0)>su||lsPend(id,'nt',m.nt)))applyOp(d,{o:'rename',list:id,name:m.n});
+   if(Array.isArray(m.tg)&&((m.gt||0)>su||lsPend(id,'gt',m.gt))&&tgp(m.tg).join(' ')!==(l.tg||[]).join(' '))applyOp(d,{o:'tags',list:id,tags:m.tg})}
+  const I=m.I||{};
+  for(const k of Object.keys(I)){const ts=I[k];if(Math.abs(ts)<=su&&!lsPend(id,'I',[k,ts]))continue;
+   if(ts>0){if(!l.items.includes(k)&&(d.titles[k]||(m.X&&m.X[k])))applyOp(d,{o:'add',list:id,key:k,item:m.X&&m.X[k]})}
+   else if(l.items.includes(k))applyOp(d,{o:'del',list:id,key:k})}}}catch(x){}}
+async function lsPull(){if(!ghOK())return;const c=LS('cfg')||{};
+ try{const g=await ghx('lists.enc','GET',0,c);if(g.status===404){LS('lsx',0);return}if(g.status!==200)return;
+  const j=await g.json(),R=await unseal(JSON.parse(atob(String(j.content).replace(/\s/g,''))),c.pw);if(!R||typeof R.L!=='object'||!R.L)return;
+  const M=JSON.parse(JSON.stringify(R)),P=LS('lsp');if(P&&P.L)lsAbsorb(M,P);LS('lsd',M);LS('lsx',1)}catch(e){}}
+let lsb=0,lsw=0;
+function lsEdit(id,mk1){const t=Date.now(),d={L:{}};d.L[id]=mk1(t);const M=LS('lsd')||{v:1,L:{}},P=LS('lsp')||{v:1,L:{}};lsAbsorb(M,d);lsAbsorb(P,d);LS('lsd',M);LS('lsp',P);lsFlush(true)}
+async function lsFlush(notify){if(lsb){lsw=1;return}const c=LS('cfg')||{},P0=LS('lsp');if(!P0||!P0.L||!Object.keys(P0.L).length||!ghOK())return;lsb=1;lsw=0;let res='GitHub did not accept the upload.';
+ try{for(let a=0;a<3;a++){const g=await ghx('lists.enc','GET',0,c);let sha,R;
+  if(g.status===200){const j=await g.json();sha=j.sha;try{R=await unseal(JSON.parse(atob(String(j.content).replace(/\s/g,''))),c.pw)}catch(e){res='Could not read the shared lists file (wrong passphrase?).';break}if(!R||typeof R.L!=='object'||!R.L){res='The shared lists file has an unexpected format.';break}}
+  else if(g.status===404){LS('lsx',0);res='The shared lists file is missing. Run Resync on the laptop.';break}
+  else{res='GitHub refused ('+g.status+'). Check the repo name and that the token has Contents: read and write.';break}
+  const M=lsAbsorb(JSON.parse(JSON.stringify(R)),LS('lsp')||{L:{}}),done=()=>{LS('lsd',M);if(!lsw)LS('lsp',{v:1,L:{}})};
+  if(JSON.stringify(M)===JSON.stringify(R)){done();res=true;break}
+  const p=await ghx('lists.enc','PUT',{message:'Phone lists',content:b64(new TextEncoder().encode(await seal(M,c.pw))),sha},c);
+  if(p.status===200||p.status===201){done();res=true;break}
+  if(p.status!==409&&p.status!==422){res='GitHub refused ('+p.status+'). Check the repo name and that the token has Contents: read and write.';break}}
+ }catch(e){res='No connection. The edit is saved on this phone and uploads when you are back online.'}
+ lsb=0;
+ if(res===true){if(notify&&!$('#ts.on button'))toast('Sent. The laptop merges it on its next sync.');if(lsw){lsw=0;lsFlush(notify)}}else{lsw=0;if(notify)toast(res)}}
 let fl=0,fw=0;
 async function flush(notify){if(fl){fw=1;return}const c=LS('cfg')||{};if(!(LS('ops')||[]).some(o=>!o.up)||!ghOK())return;fl=1;let res='GitHub did not accept the upload.';
  try{for(let a=0;a<2;a++){const g=await gh('GET',0,c);let sha,ex=[];
@@ -270,6 +313,7 @@ function doEdit(o,l,key,item){if(!ghOK()){toast('Add the GitHub repo and token i
  if(o==='add'&&l.kind&&String(key).indexOf(l.kind==='tv'?'tv:':'movie:')!==0){toast(l.kind==='tv'?'Only TV shows can go in a TV list.':'Only movies can go in a movie list.');return false}
  if(!ELIG.test(key)){toast("This title has no TMDB id, so it can't be edited from the phone.");return false}
  const op={id:Date.now().toString(36)+Math.random().toString(36).slice(2,8),o,list:l.id,key,t:Date.now()};if(o==='add')op.item=item;
+ if(LS('lsx')){applyOp(D,op);lsEdit(l.id,t=>o==='add'?{I:{[key]:t},X:item?{[key]:item}:undefined}:{I:{[key]:-t}});return true}
  applyOp(D,op);const P=LS('ops')||[];P.push(op);LS('ops',P);flush(true);return true}
 const ecard=(id,t)=>`<div class="it ed" data-rm="${esc(id)}" role="button" aria-label="Remove ${esc(t.title)}">${poster(t)}<span class="rm">${ic('x')}</span><div class="t">${esc(t.title)}</div><div class="a">${esc(t.year||'')}</div></div>`;
 function removeItem(k){const l=CL&&D.lists.find(x=>x.id===CL.id);if(!l)return;const t=D.titles[k]||{},it=itemOf(k);
@@ -285,6 +329,7 @@ const uuid=()=>crypto.randomUUID?crypto.randomUUID():'xxxxxxxx-xxxx-4xxx-yxxx-xx
 const nameTaken=(n,id)=>(D.lists||[]).some(l=>l.id!==id&&l.name.toLowerCase()===n.toLowerCase());
 function doList(o,x){if(!ghOK()){toast('Add the GitHub repo and token in Settings first.');return false}
  const op=Object.assign({id:Date.now().toString(36)+Math.random().toString(36).slice(2,8),o,t:Date.now()},x);
+ if(LS('lsx')&&(o==='newlist'||o==='rename'||o==='dellist'||o==='tags')){applyOp(D,op);lsEdit(x.list,t=>o==='newlist'?{n:x.name,nt:t,k:x.kind==='tv'?'tv':'movie',tg:tgp(x.tags),gt:t,c:t,ph:1,I:{}}:o==='rename'?{n:x.name,nt:t}:o==='tags'?{tg:tgp(x.tags),gt:t}:{d:t});return true}
  applyOp(D,op);const P=LS('ops')||[];P.push(op);LS('ops',P);flush(true);return true}
 // ---- direct Trakt access (client id + secret from your Trakt app; device login; tokens stay on this phone) ----
 const TKU='https://api.trakt.tv',TRU='urn:ietf:wg:oauth:2.0:oob',TE=(m,c)=>{const e=new Error(m);e.code=c;return e};
@@ -400,6 +445,9 @@ async function enrTmdb(k){const m=/^(movie|tv):(\d+)$/.exec(k),tv=m[1]==='tv',d=
  const dr=[...new Set((tv?d.created_by||[]:((d.credits||{}).crew||[]).filter(c=>c.job==='Director')).map(p=>p&&p.name).filter(Boolean))].slice(0,4).join(', '),nw=(tv?d.networks:d.production_companies)||[];
  const f={imdb:/^tt\d+$/.test(im||'')?im:'',director:dr,cert:String(cert||''),lang:String(d.original_language||'').toUpperCase(),net:String(nw[0]&&nw[0].name||'')};
  return tv?Object.assign(f,enrTv(d)):f}
+function omTtl(k){const t=D.titles[k]||{},DAY=864e5;if(t.kind==='tv'&&(t.tst==='ongoing'||t.tst==='upcoming'))return DAY;if(!t.year)return DAY;const age=(Date.now()-new Date(+t.year,11,31).getTime())/(365.25*DAY);return age<1?DAY:age<2?3*DAY:14*DAY}
+function omDay(){return new Date().toISOString().slice(0,10)}
+function omUsed(){const q=LS('omq');return q&&q.d===omDay()?q.n||0:0}
 async function enrOm(imdb){const r=await fetch('https://www.omdbapi.com/?apikey='+encodeURIComponent(D.om)+'&i='+encodeURIComponent(imdb)),j=await r.json();
  if(j.Response==='False'){const m=String(j.Error||'');if(/limit/i.test(m))throw 'lim';if(/api key/i.test(m))throw 'key';return null}
  const G={'Sci-Fi':'Science Fiction','Film-Noir':'Film Noir','Reality-TV':'Reality','Game-Show':'Game Show','Talk-Show':'Talk Show'},g=j.Genre&&j.Genre!=='N/A'?j.Genre.split(',').map(x=>x.trim()).map(x=>G[x]||x).filter(Boolean).slice(0,8):[];
@@ -417,15 +465,15 @@ async function enrRun(){if(enrBusy){enrAgain=1;return}if(typeof demo!=='undefine
   const wk=async()=>{while(q.length){const k=q.shift();try{const f=await enrTmdb(k);if(f===null)M[k]=Object.assign(M[k]||{},{t:Date.now(),f:{},bad:Date.now()+23*H});else{M[k]=Object.assign(M[k]||{},{t:Date.now(),f});delete M[k].bad;ch++}}catch(x){if(x==='key'){q.length=0;return}M[k]=Object.assign(M[k]||{},{bad:Date.now()})}}};
   await Promise.all([wk(),wk(),wk()]);sv();
   if(ch){D=mk(S)}
-  if(D.om&&(LS('omoff')||0)<Date.now()){const due2=Object.keys(D.titles).filter(k=>{const t=D.titles[k],b=S.titles[k]||{},e=M[k]||{};return ok(k)&&t.imdb&&b.rs!==1&&(!e.ot||Date.now()-e.ot>72*H)}).sort((a,b)=>((M[a]||{}).ot||0)-((M[b]||{}).ot||0));
-   more+=Math.max(0,due2.length-25);const q2=due2.slice(0,25);let bad=0;
-   const w2=async()=>{while(q2.length&&bad<3){const k=q2.shift();try{const o=await enrOm(D.titles[k].imdb);M[k]=Object.assign(M[k]||{},{ot:Date.now(),o:o||undefined});ch++}catch(x){if(x==='lim'){LS('omoff',Date.now()+6*H);q2.length=0;return}if(x==='key'){LS('omoff',Date.now()+24*H);q2.length=0;return}bad++}}};
+  if(D.om&&(LS('omoff')||0)<Date.now()){const due2=Object.keys(D.titles).filter(k=>{const t=D.titles[k],b=S.titles[k]||{},e=M[k]||{};return ok(k)&&t.imdb&&b.rs!==1&&(!e.ot||Date.now()-e.ot>(e.o?omTtl(k):24*H))}).sort((a,b)=>((M[a]||{}).ot||0)-((M[b]||{}).ot||0));
+   const left=Math.max(0,500-omUsed());more+=Math.max(0,due2.length-Math.min(25,left));const q2=due2.slice(0,Math.min(25,left));let bad=0;
+   const w2=async()=>{while(q2.length&&bad<3){const k=q2.shift();try{LS('omq',{d:omDay(),n:omUsed()+1});const o=await enrOm(D.titles[k].imdb);M[k]=Object.assign(M[k]||{},{ot:Date.now(),o:o||undefined});ch++}catch(x){if(x==='lim'){LS('omoff',Date.now()+6*H);q2.length=0;return}if(x==='key'){LS('omoff',Date.now()+24*H);q2.length=0;return}bad++}}};
    await Promise.all([w2(),w2()]);sv();if(ch)D=mk(S)}
   if(ch)enrDraw()}catch(x){}
  enrBusy=0;if(enrAgain){enrAgain=0;enrKick(500)}else if(more&&ch&&enrLoops++<10)enrKick(4000)}
 addEventListener('hashchange',()=>route());
-route();if(cfgOK())sync().then(r=>{if(r===true&&!/settings/.test(location.hash))route(true)});addEventListener('online',()=>flush());
-addEventListener('visibilitychange',()=>{if(!document.hidden)flush();if(!document.hidden&&cfgOK())sync().then(r=>{if(r===true&&!/settings|title/.test(location.hash))route(true)})});
+route();if(cfgOK())sync().then(r=>{if(r===true&&!/settings/.test(location.hash))route(true)});addEventListener('online',()=>{flush();lsFlush()});
+addEventListener('visibilitychange',()=>{if(!document.hidden){flush();lsFlush()}if(!document.hidden&&cfgOK())sync().then(r=>{if(r===true&&!/settings|title/.test(location.hash))route(true)})});
 setTimeout(()=>enrKick(0),3000);addEventListener('visibilitychange',()=>{if(!document.hidden)enrKick(3000)});
 const trkStale=()=>trkOK()&&S&&Date.now()-(LS('tlast')||0)>216e5;setTimeout(()=>{if(trkStale())trkRefresh(true)},2500);addEventListener('visibilitychange',()=>{if(!document.hidden&&trkStale())trkRefresh(true)});
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
