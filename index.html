@@ -176,6 +176,7 @@ function detail(id){const t=D.titles[id];if(!t)return location.hash='#/';
  const cnt=[tv&&t.sn?t.sn+(t.sn===1?' season':' seasons'):'',tv&&(t.ep||X.Episodes)?(t.ep||X.Episodes)+' episodes':''].filter(Boolean).join(' · ');
  const fin=t.tst==='ongoing'||t.tst==='upcoming'?'Ongoing, all caught up for now':'Finished';
  let ws;
+ const nxd=tv&&t.nn&&t.ne&&t.tst!=='ended'&&t.tst!=='canceled'&&new Date(t.ne+'T00:00:00')>=new Date(Date.now()-864e5)?new Date(t.ne+'T00:00:00'):null,nxm=nxd&&/^S(\d+)E(\d+)$/.exec(t.nn),nx=nxm?`<div class="mu" style="margin-top:10px;font-size:14px">Next episode S${p2(+nxm[1])}E${p2(+nxm[2])} · ${esc(nxd.toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'}))}</div>`:'';
  if(tv&&t.wu&&t.wu[0])ws=`<div><small>${t.tk==='w'?fin:wst(t)==='d'?'Dropped at':'Watched up to'}</small><b>S${p2(t.wu[0])}<span class="gd">·</span>E${p2(t.wu[1])}</b><em>${esc(cnt)}</em></div>`;
  else if(t.watched&&tv)ws=`<div><small>${t.tk==='w'?fin:'Watched'}</small>${cnt?`<em>${esc(cnt)}</em>`:''}</div>`;
  else if(t.watched)ws=`<div><span class="wg">${esc(wl)}</span></div>`;
@@ -188,7 +189,7 @@ function detail(id){const t=D.titles[id];if(!t)return location.hash='#/';
  const gb=b=>typeof b==='string'?b:b/1073741824<10?(b/1073741824).toFixed(2)+' GB':(b/1073741824).toFixed(1)+' GB';
  const dk=disk.length?`<div class="sc2"><div class="dhd"><h3>On disk</h3>${t.size?`<span class="sz">${gb(t.size)}</span>`:''}</div>${disk.map(d=>`<div class="dc2">${ic('drive')}<div>${esc(d[0])}${d[1]?` <em>${esc(gb(d[1]))}</em>`:''}</div></div>`).join('')}</div>`:'';
  const rest=(t.extra||[]).filter(e=>e&&e[1]&&e[0]==='Offline copies').map(e=>`<div class="sc2"><h3>${esc(e[0])}</h3><p class="of">${esc(e[1])}</p></div>`).join('');
- app.innerHTML=`<div class="dv"><div class="bgp"><i></i></div><div class="tb"><button class="cb" id="b" aria-label="Back">${ic('back')}</button><button class="cb ${FV()[id]?'on':''}" id="hv" aria-label="Favourite" aria-pressed="${!!FV()[id]}">${ic('heart')}</button></div><div class="hr"><div class="vp">${poster(t)}<a class="trl" id="trl" href="${esc(ytq(t))}" target="_blank" rel="noopener" aria-label="Watch trailer on YouTube"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="12" fill="#dc0000"/><path d="M8.4 5.6v12.8L19.6 12z" fill="#fff"/></svg></a>${rb}</div><div class="hi"><i>${tv?'TV Series':'Film'}</i><h2>${esc(t.title)}</h2><div class="mt">${esc(meta)}</div>${bd?`<div class="bg">${bd}</div>`:''}${t.director?`<small class="cl">${tv?'Created by':'Directed by'}</small><div class="cn">${esc(t.director)}</div>`:''}</div></div>${chips?`<div class="gp">${chips}</div>`:''}<div class="ws${mkw?' tc':''}"${mkw?' id="tkc" role="button" tabindex="0" aria-label="Trakt watched options"':''}>${ws}${mkw?`<span class="tkb">${TKF}</span>`:tkOn?tkb(t):''}</div>${sy}${pgHtml(t)}${il}${dk}${rest}</div>`;
+ app.innerHTML=`<div class="dv"><div class="bgp"><i></i></div><div class="tb"><button class="cb" id="b" aria-label="Back">${ic('back')}</button><button class="cb ${FV()[id]?'on':''}" id="hv" aria-label="Favourite" aria-pressed="${!!FV()[id]}">${ic('heart')}</button></div><div class="hr"><div class="vp">${poster(t)}<a class="trl" id="trl" href="${esc(ytq(t))}" target="_blank" rel="noopener" aria-label="Watch trailer on YouTube"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="12" fill="#dc0000"/><path d="M8.4 5.6v12.8L19.6 12z" fill="#fff"/></svg></a>${rb}</div><div class="hi"><i>${tv?'TV Series':'Film'}</i><h2>${esc(t.title)}</h2><div class="mt">${esc(meta)}</div>${bd?`<div class="bg">${bd}</div>`:''}${t.director?`<small class="cl">${tv?'Created by':'Directed by'}</small><div class="cn">${esc(t.director)}</div>`:''}</div></div>${chips?`<div class="gp">${chips}</div>`:''}<div class="ws${mkw?' tc':''}"${mkw?' id="tkc" role="button" tabindex="0" aria-label="Trakt watched options"':''}>${ws}${mkw?`<span class="tkb">${TKF}</span>`:tkOn?tkb(t):''}</div>${nx}${sy}${pgHtml(t)}${il}${dk}${rest}</div>`;
  trailerLink(id,t);tint($('.dv'),t.poster,t.title||id);bdrop($('.dv'),t,id);const tkc=$('#tkc');if(tkc)tkc.onclick=()=>traktSheet(id,t);
  $('#b').onclick=()=>history.length>1?history.back():location.hash='#/';
  $('#hv').onclick=e=>{favTog(id);const on=!!FV()[id];e.currentTarget.classList.toggle('on',on);e.currentTarget.setAttribute('aria-pressed',on)};
@@ -223,7 +224,7 @@ function url(s){const m=s.url.match(/drive\.google\.com\/(?:file\/d\/|open\?id=|
 const ub=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 async function unseal(j,pw){const km=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:ub(j.s),iterations:j.it||200000,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,['decrypt']);let raw=new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:ub(j.i)},key,ub(j.d)));if(j.c)raw=new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());return JSON.parse(new TextDecoder().decode(raw))}
 const cfgOK=()=>{const s=LS('cfg')||{};return !!(s.url||s.pw)};
-async function sync(){const s=LS('cfg');if(!s||!(s.url||s.pw))return'Enter the passphrase first.';try{const u=url({url:s.url||'snapshot.enc',key:s.key});const r=await fetch(u+(/alt=media/.test(u)?'':(u.includes('?')?'&':'?')+'_='+Date.now()),{cache:'no-store'});if(r.status===404)return'No snapshot uploaded yet. Run Phone sync on the laptop first.';if(!r.ok)return'Could not load the file (HTTP '+r.status+').';let j=await r.json();if(j.d&&j.s&&j.i){if(!s.pw)return'This snapshot is encrypted. Enter the passphrase.';try{j=await unseal(j,s.pw)}catch(e){return'Wrong passphrase, or the file is damaged.'}}if(!j.lists||!j.titles)return'This file is not a Vault snapshot.';LS('snap',j);S=j;const A=new Set(j.ack||[]);LS('ops',(LS('ops')||[]).filter(o=>!A.has(o.id)));favMig();D=mk(S);demo=false;flush();return true}catch(e){return'Could not reach the link. Check it is shared publicly.'}}
+async function sync(){const s=LS('cfg');if(!s||!(s.url||s.pw))return'Enter the passphrase first.';try{const u=url({url:s.url||'snapshot.enc',key:s.key});const r=await fetch(u+(/alt=media/.test(u)?'':(u.includes('?')?'&':'?')+'_='+Date.now()),{cache:'no-store'});if(r.status===404)return'No snapshot uploaded yet. Run Phone sync on the laptop first.';if(!r.ok)return'Could not load the file (HTTP '+r.status+').';let j=await r.json();if(j.d&&j.s&&j.i){if(!s.pw)return'This snapshot is encrypted. Enter the passphrase.';try{j=await unseal(j,s.pw)}catch(e){return'Wrong passphrase, or the file is damaged.'}}if(!j.lists||!j.titles)return'This file is not a Vault snapshot.';LS('snap',j);S=j;const A=new Set(j.ack||[]);LS('ops',(LS('ops')||[]).filter(o=>!A.has(o.id)));favMig();D=mk(S);demo=false;flush();enrKick(800);return true}catch(e){return'Could not reach the link. Check it is shared publicly.'}}
 // ---- phone edits: add / remove a title from a list (saved as phone-edits.enc in the GitHub repo, applied by the laptop on its next Resync) ----
 const ELIG=/^(movie|tv):\d+$/,GN={28:'Action',12:'Adventure',16:'Animation',35:'Comedy',80:'Crime',99:'Documentary',18:'Drama',10751:'Family',14:'Fantasy',36:'History',27:'Horror',10402:'Music',9648:'Mystery',10749:'Romance',878:'Science Fiction',10770:'TV Movie',53:'Thriller',10752:'War',37:'Western',10759:'Action & Adventure',10762:'Kids',10763:'News',10764:'Reality',10765:'Sci-Fi & Fantasy',10766:'Soap',10767:'Talk',10768:'War & Politics'};
 function repoOf(c){if(c&&c.repo)return c.repo;const h=location.hostname;if(!/\.github\.io$/.test(h))return'';let g=location.pathname.split('/')[1]||'';if(!g||/\./.test(g))g=h;return h.split('.')[0]+'/'+g}
@@ -242,7 +243,7 @@ function applyOp(d,op){
  if(op.o==='add'){if(!l.items.includes(k))l.items.push(k);if(!d.titles[k]&&op.item){const it=op.item;d.titles[k]={title:it.title,year:+it.year||0,rating:+it.rating||0,kind:/^tv:/.test(k)?'tv':'movie',overview:it.overview||'',poster:it.cover||'',director:'',gl:String(it.genre||'').split(', ').filter(Boolean).slice(0,3),ls:[]}}ls(true)}
  else if(op.o==='del'){l.items=l.items.filter(x=>x!==k);ls(false)}}
 function ovApply(t,e){t.tk=e.tk||'';t.watched=!!e.watched;t.wat=e.wat||0;if(e.wu)t.wu=e.wu;else delete t.wu;if(e.dr)t.dr=1;else delete t.dr}
-function mk(s){const d=JSON.parse(JSON.stringify(s)),ov=LS('tov'),su=s.updated||0;if(ov&&ov.m)for(const k in ov.m){const t=d.titles[k],e=ov.m[k];if(t&&e&&e.ts>su)ovApply(t,e)}(LS('ops')||[]).forEach(o=>applyOp(d,o));return d}
+function mk(s){const d=JSON.parse(JSON.stringify(s)),ov=LS('tov'),su=s.updated||0;if(ov&&ov.m)for(const k in ov.m){const t=d.titles[k],e=ov.m[k];if(t&&e&&e.ts>su)ovApply(t,e)}(LS('ops')||[]).forEach(o=>applyOp(d,o));enrApply(d,s);return d}
 const trkMsg=()=>trkOK()?'Connected to Trakt. '+(LS('tlast')?'Last refresh '+ago(LS('tlast'))+'.':'Not refreshed yet.'):'Not connected. Marking watched goes through the laptop.';
 const pendMsg=()=>{const P=LS('ops')||[],u=P.filter(o=>!o.up).length;return P.length?`${P.length} phone edit${P.length>1?'s':''} waiting for the laptop's next Resync`+(u?` (${u} not uploaded yet)`:''):'No phone edits waiting.'};
 let tt=0;function toast(m,undo){let e=$('#ts');if(!e){e=document.createElement('div');e.id='ts';e.className='ts';document.body.appendChild(e)}e.innerHTML=`<span>${esc(m)}</span>${undo?'<button>Undo</button>':''}`;e.classList.add('on');if(undo)e.querySelector('button').onclick=()=>{e.classList.remove('on');undo()};clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),undo?6000:4000)}
@@ -371,15 +372,61 @@ function openAdd(){const L0=CL;if(!L0)return;const ov=document.createElement('di
  const inp=ov.querySelector('#aq'),res=ov.querySelector('#ar');let tm=0,seq=0,rows=[];
  const close=()=>{ov.remove();route(true)};ov.querySelector('#ax').onclick=close;
  const draw=()=>{const l=D.lists.find(x=>x.id===L0.id)||L0;res.innerHTML=rows.length?rows.map((r,i)=>`<div class="ar"><div class="at">${r.cover?`<img src="${esc(r.cover.replace('/w342/','/w92/'))}" alt="">`:''}</div><div class="ai"><b>${esc(r.title)}</b><small>${r.year||'—'} · ${r.kind==='tv'?'TV':'Film'}</small></div>${l.items.includes(r.key)?'<span class="ad">Added</span>':`<button class="chip on" data-i="${i}">Add</button>`}</div>`).join(''):'<div class="empty">No matches.</div>';
-  res.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{const r=rows[b.dataset.i];if(doEdit('add',l,r.key,r.item))draw()})};
+  res.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{const r=rows[b.dataset.i];if(doEdit('add',l,r.key,r.item)){draw();enrKick(600)}})};
  const go=async()=>{const s=inp.value.trim();if(s.length<2){res.innerHTML=`<div class="empty">Search TMDB for ${L0.kind==='tv'?'TV shows':'movies'}.</div>`;return}
   if(!D.tm){res.innerHTML='<div class="empty">The phone does not have the TMDB key yet. Run Resync on the laptop once, then open the app again.</div>';return}
   const n=++seq;res.innerHTML='<div class="empty">Searching…</div>';
   try{const ty=L0.kind==='tv'?'tv':'movie',bt=D.tm.length>50,r=await fetch('https://api.themoviedb.org/3/search/'+ty+'?include_adult=false&query='+encodeURIComponent(s)+(bt?'':'&api_key='+encodeURIComponent(D.tm)),bt?{headers:{Authorization:'Bearer '+D.tm}}:{});if(n!==seq)return;if(!r.ok)throw 0;const j=await r.json();rows=(j.results||[]).map(x=>tmRow(Object.assign({},x,{media_type:ty}))).filter(r=>r.kind===ty);draw()}catch(e){if(n===seq)res.innerHTML='<div class="empty">Search failed. Check the connection.</div>'}};
  inp.oninput=()=>{clearTimeout(tm);tm=setTimeout(go,350)};inp.focus()}
+// ---- 1.50: the phone fills in missing details itself. TMDB for what the laptop reads from TMDB (IMDb id, director / creator, certificate, language, network, TV seasons / episodes / status / next episode); OMDb (key rides in the snapshot) for IMDb rating, votes, genres and movie runtime. The laptop snapshot still wins wherever it already has the value. ----
+function enrLoad(){const e=LS('enr');return e&&e.m?e:{m:{}}}
+function enrApply(d,s){try{const E=enrLoad().m,ks=Object.keys(E);if(!ks.length)return;const su=s.updated||0,ov=LS('tov'),P=LS('ops')||[];
+ for(const k of ks){const t=d.titles[k],e=E[k];if(!t||!e)continue;const f=e.f||{},o=e.o,b=(s.titles&&s.titles[k])||{},live=(e.t||0)>su;
+  ['imdb','director','cert','lang','net'].forEach(x=>{if(!t[x]&&f[x])t[x]=f[x]});
+  if(t.kind==='tv'&&f.tv){const old=b.ep||0,hold=(ov&&ov.m&&ov.m[k]&&ov.m[k].ts>su)||P.some(p=>p.o==='trakt'&&p.key===k);
+   if(live&&t.tk==='w'&&old>0&&f.ep>old&&!hold)t.tk='p';
+   if(f.sn&&(live||!t.sn))t.sn=f.sn;if(f.ep&&(live||!t.ep))t.ep=f.ep;if(f.se&&(live||!t.se))t.se=f.se;if(f.tst&&(live||!t.tst))t.tst=f.tst;
+   t.ne=f.ne||'';t.nn=f.nn||''}
+  if(o&&b.rs!==1){if(o.r){t.rating=o.r;t.votes=o.v||0;t.rs=1}if(o.g&&o.g.length)t.gl=o.g;if(o.m&&t.kind==='movie')t.rtl=o.m}}}catch(x){}}
+async function enrTm(p){const bt=D.tm.length>50,r=await fetch('https://api.themoviedb.org/3'+p+(bt?'':(p.includes('?')?'&':'?')+'api_key='+encodeURIComponent(D.tm)),bt?{headers:{Authorization:'Bearer '+D.tm}}:{});if(r.status===401||r.status===403)throw 'key';if(r.status===404)return null;if(!r.ok)throw 'net';return r.json()}
+function enrTv(d){const TM={'Returning Series':'ongoing','In Production':'ongoing','Planned':'upcoming','Pilot':'upcoming','Ended':'ended','Canceled':'canceled','Cancelled':'canceled'},sp=(d.seasons||[]).filter(x=>x.season_number>0),l=d.last_episode_to_air;let s=0,e=0;
+ if(l&&l.season_number>0){s=l.season_number;e=sp.filter(x=>x.season_number<s).reduce((n,x)=>n+(x.episode_count||0),0)+(l.episode_number||0)}else if(!/^(Planned|Pilot|In Production)$/.test(d.status||'')){s=d.number_of_seasons||sp.length;e=d.number_of_episodes||0}
+ const nx=d.next_episode_to_air,sc={},up=!(l&&l.season_number>0)&&/^(Planned|Pilot|In Production)$/.test(d.status||'');
+ if(!up)sp.forEach(x=>{let c=x.episode_count||0;if(l&&l.season_number>0){if(x.season_number>l.season_number)c=0;else if(x.season_number===l.season_number)c=l.episode_number||c}if(c>0)sc[x.season_number]=c});
+ return{tv:1,sn:s,ep:e,se:sc[s]||0,tst:TM[d.status]||'',ne:nx&&nx.air_date||'',nn:nx&&nx.season_number>0&&nx.episode_number?'S'+nx.season_number+'E'+nx.episode_number:''}}
+async function enrTmdb(k){const m=/^(movie|tv):(\d+)$/.exec(k),tv=m[1]==='tv',d=await enrTm('/'+m[1]+'/'+m[2]+'?append_to_response='+(tv?'external_ids,content_ratings':'credits,release_dates'));if(!d)return null;
+ const im=tv?(d.external_ids||{}).imdb_id:d.imdb_id;let cert='';
+ try{const z=tv?((d.content_ratings||{}).results||[]).find(c=>c.iso_3166_1==='US'):((d.release_dates||{}).results||[]).find(c=>c.iso_3166_1==='US');cert=z?(tv?z.rating:((z.release_dates||[]).find(q=>q.certification)||{}).certification)||'':''}catch(e){}
+ const dr=[...new Set((tv?d.created_by||[]:((d.credits||{}).crew||[]).filter(c=>c.job==='Director')).map(p=>p&&p.name).filter(Boolean))].slice(0,4).join(', '),nw=(tv?d.networks:d.production_companies)||[];
+ const f={imdb:/^tt\d+$/.test(im||'')?im:'',director:dr,cert:String(cert||''),lang:String(d.original_language||'').toUpperCase(),net:String(nw[0]&&nw[0].name||'')};
+ return tv?Object.assign(f,enrTv(d)):f}
+async function enrOm(imdb){const r=await fetch('https://www.omdbapi.com/?apikey='+encodeURIComponent(D.om)+'&i='+encodeURIComponent(imdb)),j=await r.json();
+ if(j.Response==='False'){const m=String(j.Error||'');if(/limit/i.test(m))throw 'lim';if(/api key/i.test(m))throw 'key';return null}
+ const G={'Sci-Fi':'Science Fiction','Film-Noir':'Film Noir','Reality-TV':'Reality','Game-Show':'Game Show','Talk-Show':'Talk Show'},g=j.Genre&&j.Genre!=='N/A'?j.Genre.split(',').map(x=>x.trim()).map(x=>G[x]||x).filter(Boolean).slice(0,8):[];
+ const mn=parseInt(j.Runtime,10)||0;return{r:parseFloat(j.imdbRating)||0,v:parseInt(String(j.imdbVotes||'').replace(/,/g,''),10)||0,g,m:mn?((mn>=60?Math.floor(mn/60)+'h ':'')+(mn%60?(mn%60)+'m':'')).trim():''}}
+let enrBusy=0,enrAgain=0,enrT=0,enrLoops=0;
+function enrKick(ms){clearTimeout(enrT);enrT=setTimeout(enrRun,ms||1500)}
+function enrDraw(){const a=document.activeElement;if(document.querySelector('.sh,.ao')||/settings/.test(location.hash)||(a&&/INPUT|TEXTAREA/.test(a.tagName)))return;route(true)}
+async function enrRun(){if(enrBusy){enrAgain=1;return}if(typeof demo!=='undefined'&&demo||!S||!D||!D.tm||!navigator.onLine)return;enrBusy=1;let ch=0,more=0;
+ try{const H=36e5,E=enrLoad(),M=E.m,now=Date.now(),sv=()=>LS('enr',{m:M});
+  Object.keys(M).forEach(k=>{if(!D.titles[k]&&now-(M[k].t||0)>5184e6)delete M[k]});
+  const ok=k=>/^(movie|tv):\d+$/.test(k),pend=k=>!(S.titles[k]&&S.titles[k].imdb);
+  const due=Object.keys(D.titles).filter(k=>{if(!ok(k))return false;const t=D.titles[k],e=M[k],tv=t.kind==='tv',live=tv&&t.tst!=='ended'&&t.tst!=='canceled';
+   if(e&&e.bad&&now-e.bad<H)return false;if(!e||!e.f)return pend(k)||live;if(live)return now-e.t>12*H;return !e.f.imdb&&now-e.t>24*H}).sort((a,b)=>((M[a]||{}).t||0)-((M[b]||{}).t||0));
+  more+=Math.max(0,due.length-30);const q=due.slice(0,30);
+  const wk=async()=>{while(q.length){const k=q.shift();try{const f=await enrTmdb(k);if(f===null)M[k]=Object.assign(M[k]||{},{t:Date.now(),f:{},bad:Date.now()+23*H});else{M[k]=Object.assign(M[k]||{},{t:Date.now(),f});delete M[k].bad;ch++}}catch(x){if(x==='key'){q.length=0;return}M[k]=Object.assign(M[k]||{},{bad:Date.now()})}}};
+  await Promise.all([wk(),wk(),wk()]);sv();
+  if(ch){D=mk(S)}
+  if(D.om&&(LS('omoff')||0)<Date.now()){const due2=Object.keys(D.titles).filter(k=>{const t=D.titles[k],b=S.titles[k]||{},e=M[k]||{};return ok(k)&&t.imdb&&b.rs!==1&&(!e.ot||Date.now()-e.ot>72*H)}).sort((a,b)=>((M[a]||{}).ot||0)-((M[b]||{}).ot||0));
+   more+=Math.max(0,due2.length-25);const q2=due2.slice(0,25);let bad=0;
+   const w2=async()=>{while(q2.length&&bad<3){const k=q2.shift();try{const o=await enrOm(D.titles[k].imdb);M[k]=Object.assign(M[k]||{},{ot:Date.now(),o:o||undefined});ch++}catch(x){if(x==='lim'){LS('omoff',Date.now()+6*H);q2.length=0;return}if(x==='key'){LS('omoff',Date.now()+24*H);q2.length=0;return}bad++}}};
+   await Promise.all([w2(),w2()]);sv();if(ch)D=mk(S)}
+  if(ch)enrDraw()}catch(x){}
+ enrBusy=0;if(enrAgain){enrAgain=0;enrKick(500)}else if(more&&ch&&enrLoops++<10)enrKick(4000)}
 addEventListener('hashchange',()=>route());
 route();if(cfgOK())sync().then(r=>{if(r===true&&!/settings/.test(location.hash))route(true)});addEventListener('online',()=>flush());
 addEventListener('visibilitychange',()=>{if(!document.hidden)flush();if(!document.hidden&&cfgOK())sync().then(r=>{if(r===true&&!/settings|title/.test(location.hash))route(true)})});
+setTimeout(()=>enrKick(0),3000);addEventListener('visibilitychange',()=>{if(!document.hidden)enrKick(3000)});
 const trkStale=()=>trkOK()&&S&&Date.now()-(LS('tlast')||0)>216e5;setTimeout(()=>{if(trkStale())trkRefresh(true)},2500);addEventListener('visibilitychange',()=>{if(!document.hidden&&trkStale())trkRefresh(true)});
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script></body></html>
