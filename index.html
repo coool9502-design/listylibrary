@@ -418,7 +418,7 @@ async function castLoad(id,t){const el=$('#zcast');if(!el||(typeof demo!=='undef
  if(!e||!e.l.length){el.innerHTML='';return}
  const tot=tv?(+t.ep||0):0,ini=n=>n.split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0]).join('').toUpperCase();
  el.innerHTML=`<div class="sc2"><div class="dhd zch"><h3>Cast</h3><i class="zcl"></i></div><div class="zcs">${e.l.map((p,i)=>`<a class="zcp" style="--i:${i}" href="#/person/${p.i}">${PF()[p.i]?`<span class="zcv">${HRT}</span>`:''}<span class="zcf"><b>${esc(ini(p.n))}</b>${p.p?`<img loading="lazy" alt="" src="https://image.tmdb.org/t/p/w185${esc(p.p)}" onerror="this.remove()">`:''}</span><span class="zcn">${esc(p.n)}</span>${p.c?`<span class="zcc">${esc(p.c)}${p.x?` +${p.x}`:''}</span>`:''}${tv&&p.e?`<span class="zcx">${p.e>=1&&tot>=p.e?p.e+' of '+tot:p.e} ${p.e===1&&!(tot>=p.e)?'episode':'episodes'}</span>`:''}</a>`).join('')}</div></div>`}
-const APP_V='2.5 · 29 Nov 2026';
+const APP_V='2.7 · 30 Nov 2026';
 function settings(){const s=LS('cfg')||{},pf=LS('pref')||{},eyeS='<svg viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',
  kr=(id,v,pw,test,ac)=>`<div class="zkr"><input id="${id}" ${pw?'type="password"':''} value="${esc(v||'')}" autocomplete="${ac||'off'}" autocapitalize="none">${pw?`<button type="button" class="zbt eye" data-eye="${id}" aria-label="Show">${eyeS}</button>`:''}${test?`<button type="button" class="zbt" data-test="${test}">Test</button>`:''}</div>${test?`<div class="zres" id="zr-${test}"></div>`:''}`;
  app.innerHTML=`<header><button class="ib" id="b">${ic('back')}</button><h1>Settings</h1></header><main><div class="zset"><div class="zscard"><h3>App</h3><div class="zssd">Vault ${APP_V}</div><div class="zsb one"><button class="btn g" id="upd">Update app now</button></div><div class="msg" id="updm">Reloads the newest version. Your lists, keys and edits stay.</div></div>
@@ -433,7 +433,8 @@ function settings(){const s=LS('cfg')||{},pf=LS('pref')||{},eyeS='<svg viewBox="
 <details class="zscard zsk" ${s.tmk&&s.omk?'':'open'}><summary><h3>Lookup keys</h3><span class="zsok">${(s.tmk?'TMDB ✓':'')+(s.tmk&&s.omk?' · ':'')+(s.omk?'OMDb ✓':'')}</span></summary><div class="zssd">Optional. Only used to fill in what the laptop snapshot is missing.</div><div class="f"><label>TMDB key</label>${kr('tmk',s.tmk,1,'tm')}<label>OMDb key</label>${kr('omk',s.omk,1,'om')}</div></details>
 <div class="zscard"><h3>Sync</h3><div class="zssd">Saves the boxes above and fetches your library again.</div><div class="f"><label class="bk"><input type="checkbox" id="aso" ${pf.as===0?'':'checked'}> Sync when the app opens</label><label>Minimum time between automatic syncs</label><select id="asg">${[[0,'Every time'],[5,'5 minutes'],[15,'15 minutes'],[60,'1 hour'],[360,'6 hours']].map(x=>`<option value="${x[0]}" ${(pf.gap||0)===x[0]?'selected':''}>${x[1]}</option>`).join('')}</select></div><div class="zsb one"><button class="btn" id="sv">Save and sync</button></div><div class="msg" id="st">${demo?'Demo data':'Last synced '+esc(ago(D.updated))}</div><div class="msg">${esc(pendMsg())}</div><div class="msg">${esc(omMsg())}</div></div>
 <div class="zsg">Backup</div>
-<div class="zscard"><h3>Export and import</h3><div class="zssd">One file with your favorites, pending edits and Trakt overlay.</div><div class="f"><label class="bk"><input type="checkbox" id="bks"> Include settings and keys (GitHub token, passphrase, Trakt client)</label><label class="bk"><input type="checkbox" id="bkt"> Include Trakt login</label><label>Backup password (required when keys are included; asked again on import)</label>${kr('bkp','',1,0,'new-password')}</div><div class="zsb"><button class="btn alt" id="bke">Export backup</button><button class="btn g" id="bki">Import backup</button></div><input type="file" id="bkf" hidden accept=".json,.vault,application/json"><div class="msg" id="bkm"></div></div>
+<div class="zscard"><h3>Export and import</h3><div class="zssd">One file with your favourites, favourite celebrities, lists, pending edits, Trakt overlay and style choice. Keep it somewhere your phone backs up, like Drive.</div><div class="msg" id="bkl"></div><div class="f"><label class="bk"><input type="checkbox" id="bks"> Include settings and keys (GitHub token, passphrase, Trakt client)</label><label class="bk"><input type="checkbox" id="bkt"> Include Trakt login</label><label>Backup password (required when keys are included; asked again on import)</label>${kr('bkp','',1,0,'new-password')}</div><div class="zsb"><button class="btn alt" id="bke">Export backup</button><button class="btn g" id="bki">Import backup</button></div><div class="zsb one"><button class="btn g" id="bkd">Save to Drive or share…</button></div><input type="file" id="bkf" hidden accept=".json,.vault,application/json"><div class="msg" id="bkm"></div></div>
+<div class="zscard" id="cbc"><h3>Cloud backup</h3><div class="zssd">An encrypted copy of your app data on your own Cloudflare Worker. Only you can read it. Restoring needs the same library passphrase.</div><div class="f"><label>Worker URL</label><input id="cbu" value="${esc(s.cbu||'')}" placeholder="https://vault-backup.&lt;name&gt;.workers.dev" autocomplete="off" autocapitalize="none" inputmode="url"><label>Secret</label>${kr('cbs',s.cbs,1,'cb')}${s.pw?'':'<div id="cbpr" class="f" style="margin:0"><label>Library passphrase (encrypts the backup, needed to restore)</label>'+kr('cbp','',1)+'</div>'}<label class="bk"><input type="checkbox" id="cba" ${s.cba===0?'':'checked'}> Back up automatically</label></div><div class="zsb"><button class="btn alt" id="cbn">Back up now</button><button class="btn g" id="cbr">Restore from cloud</button></div><div class="msg" id="cbst"></div><div id="cbpk"></div><div class="msg" id="cbm"></div></div>
 <div class="zscard zdz"><h3>Danger zone</h3><div class="zssd">Each one asks you to confirm first.</div><div class="zsb one"><button class="btn g" id="dtk">Clear Trakt data</button><button class="btn g" id="dst">Reset all settings</button><button class="btn g" id="dm">Use demo data</button></div></div>
 <div class="zsave" id="zsv" hidden><span>Unsaved changes</span><button class="btn g" id="zdc">Discard</button><button class="btn" id="zss">Save and sync</button></div></div></main>`;
  $('#b').onclick=()=>history.length>1?history.back():location.hash='#/';
@@ -453,9 +454,11 @@ function settings(){const s=LS('cfg')||{},pf=LS('pref')||{},eyeS='<svg viewBox="
   tm:async()=>{const k=$('#tmk').value.trim()||(D&&D.tm)||'';if(!k)return[0,'Enter a key first (the laptop snapshot has none either).'];const bt=k.length>50,r=await fetch('https://api.themoviedb.org/3/configuration'+(bt?'':'?api_key='+encodeURIComponent(k)),bt?{headers:{Authorization:'Bearer '+k}}:{});
    if(r.status===401||r.status===403)return[0,'TMDB rejected this key (invalid or revoked).'];if(!r.ok)return[0,'TMDB answered HTTP '+r.status+'.'];return[1,'TMDB accepts this key.']},
   om:async()=>{const k=$('#omk').value.trim()||(D&&D.om)||'';if(!k)return[0,'Enter a key first (the laptop snapshot has none either).'];const r=await fetch('https://www.omdbapi.com/?apikey='+encodeURIComponent(k)+'&i=tt0111161'),j=await r.json();
-   return j.Response==='True'?[1,'OMDb accepts this key (used 1 request).']:[0,j.Error||'OMDb refused this key.']}};
+   return j.Response==='True'?[1,'OMDb accepts this key (used 1 request).']:[0,j.Error||'OMDb refused this key.']},
+  cb:()=>cbTest()};
  document.querySelectorAll('[data-test]').forEach(b=>b.onclick=async()=>{const k=b.dataset.test,r=$('#zr-'+k);b.disabled=true;r.className='zres';r.textContent='Testing…';let x;try{x=await TT[k]()}catch(e){x=[0,'Could not reach the service ('+((e&&e.message)||'offline')+').']}b.disabled=false;r.className='zres '+(x[0]?'ok':'bad');r.textContent=(x[0]?'✓ ':'✗ ')+x[1]});
  $('#upd').onclick=async()=>{const m=$('#updm');m.textContent='Updating…';try{const rs=await navigator.serviceWorker.getRegistrations();await Promise.all(rs.map(r=>r.unregister()));const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)));await fetch(location.pathname,{cache:'reload'}).catch(()=>0);await fetch('sw.js',{cache:'reload'}).catch(()=>0)}catch(e){}location.reload()};
+ cbUI(v=>{const e=$('#pw');if(e)e.value=v;snapI(['pw']);dirt()});
  $('#dtk').onclick=()=>{if(!confirm('Clear all Trakt data on this phone (login, watched cache, overlay, your ratings)? You can connect again afterwards.'))return;['trk','tov','tlast','myr'].forEach(k=>localStorage.removeItem(k));MYR=null;trkIdb('c',null);TW=null;if(S)D=mk(S);toast('Trakt data cleared.');settings()};
  document.querySelectorAll('[data-dth]').forEach(b=>b.onclick=()=>{LS('dth',b.dataset.dth);document.querySelectorAll('[data-dth]').forEach(x=>x.classList.toggle('on',x===b));toast({spot:'Spotlight title pages.'}[b.dataset.dth]||'Classic title pages.')});
  $('#dst').onclick=()=>{if(!confirm('Reset all settings (snapshot link, passphrase, GitHub, Trakt app, TMDB and OMDb keys, sync options)? Lists and favorites stay, but you must enter the passphrase again.'))return;localStorage.removeItem('cfg');localStorage.removeItem('pref');if(S)D=mk(S);toast('Settings reset.');settings()};
@@ -464,18 +467,89 @@ function settings(){const s=LS('cfg')||{},pf=LS('pref')||{},eyeS='<svg viewBox="
  $('#tc').onclick=()=>{if(trkOK()){localStorage.removeItem('trk');localStorage.removeItem('tov');localStorage.removeItem('tlast');trkIdb('c',null);TW=null;if(S)D=mk(S);settings();return}tsv();trkConnect(()=>settings())};
  $('#tr').onclick=async()=>{tsv();$('#tm').textContent='Refreshing…';await trkRefresh(false);$('#tm').textContent=trkMsg();trkPanel()};
  $('#dm').onclick=()=>{if(!confirm('Switch to demo data? The saved library snapshot is removed from this phone until the next sync.'))return;localStorage.removeItem('snap');S=null;D=DEMO;demo=true;$('#st').textContent='Demo data';toast('Demo data on.')}}
-function bkUI(){const B=['fav','ops','tov','tlast'],m=t=>$('#bkm').textContent=t,
+// ---- cloud backup: encrypted copy on the user's own Cloudflare Worker (Workers KV). Backup-only; GitHub sync is untouched. ----
+const BKEYS=['fav','ops','tov','tlast','lsd','lsp','lsx','pfav','dth','pref'];
+function bkPayload(incCfg,incTrk){const d={};BKEYS.concat(incCfg?['cfg']:[],incTrk?['trk']:[]).forEach(k=>{const v=LS(k);if(v!=null)d[k]=v});return d}
+function bkMg(a,b){if(a==null)return b;if(Array.isArray(a)&&Array.isArray(b)){const x=new Set(a.map(v=>JSON.stringify(v)));return a.concat(b.filter(v=>!x.has(JSON.stringify(v))))}if(typeof a==='number'&&typeof b==='number')return Math.max(a,b);if(a&&b&&typeof a==='object'&&typeof b==='object'&&!Array.isArray(a)&&!Array.isArray(b))return Object.assign({},a,b);return b}
+function bkApply(d){const ok=BKEYS.concat(['cfg','trk']);let n=0;Object.keys(d||{}).forEach(k=>{if(ok.includes(k)&&d[k]!=null){LS(k,k==='trk'?d[k]:(k==='lsd'||k==='lsp')?lsAbsorb(LS(k)||{v:1,L:{}},d[k]):bkMg(LS(k),d[k]));n++}});return n}
+const cb={busy:0,rest:0};let cbOnPw=null;
+const CBE={0:"Can't reach the Worker. Check the URL and your connection.",401:'The Worker rejected the secret.',403:"Blocked by the Worker's origin setting (ALLOWED_ORIGIN).",413:'Backup is too large for one upload.',429:'Too many uploads. Try again in a minute.',503:"Cloudflare storage is unavailable or today's free limit is used."};
+const cbErr=st=>CBE[st]||'The Worker answered HTTP '+st+'.';
+const cbNorm=u=>String(u||'').trim().replace(/\/+$/,'');
+const cbFm=n=>n>=1e6?(n/1e6).toFixed(1)+' MB':Math.max(1,Math.round(n/1e3))+' KB';
+function cbCfg(){const c=LS('cfg')||{};return{u:cbNorm(c.cbu),s:String(c.cbs||'').trim(),pw:c.pw||'',a:c.cba!==0}}
+async function cbSha(t){const h=new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t)));return[...h].map(x=>x.toString(16).padStart(2,'0')).join('')}
+async function cbCall(path,method,body,u,s){let r;try{r=await fetch(u+path,{method:method||'GET',cache:'no-store',headers:Object.assign({Authorization:'Bearer '+s},body?{'Content-Type':'application/json'}:{}),body:body||undefined})}catch(e){return{st:0}}let j=null;try{j=await r.json()}catch(e){}return{st:r.status,ok:r.ok,j}}
+function cbSaveFields(){const c=LS('cfg')||{},u=$('#cbu'),s=$('#cbs'),a=$('#cba'),p=$('#cbp');let pw=0;
+ if(u)c.cbu=cbNorm(u.value);if(s)c.cbs=s.value.trim();if(a)c.cba=a.checked?1:0;if(p&&p.value&&!c.pw){c.pw=p.value;pw=1}
+ LS('cfg',c);if(pw){const r=$('#cbpr');if(r)r.remove();if(cbOnPw)cbOnPw(c.pw)}}
+function cbStat(){const e=$('#cbst');if(!e)return;const t=LS('cbklast'),f=LS('cbfail');e.textContent=(t?'Last cloud backup: '+ago(t)+'.':'No cloud backup yet.')+(f?' Last attempt failed: '+cbErr(f):'')}
+async function cbTest(){const u=cbNorm($('#cbu').value),s=$('#cbs').value.trim();if(!u)return[0,'Enter the Worker URL first.'];if(!/^https?:\/\/./i.test(u))return[0,'The Worker URL must start with https://'];if(!s)return[0,'Enter the secret first.'];
+ cbSaveFields();const r=await cbCall('/ping','GET',null,u,s);
+ if(r.ok&&r.j&&r.j.ok){localStorage.removeItem('cbfail');cbStat();return[1,'Worker reachable and secret accepted · '+(r.j.versions?r.j.versions+' cloud version'+(r.j.versions===1?'':'s')+' stored.':'no backup stored yet.')]}
+ if(r.st&&r.st!==403)LS('cbfail',r.st);cbStat();return[0,r.ok?'That address is not a Vault Worker.':cbErr(r.st)]}
+async function cbBackup(auto){const c=cbCfg();
+ if(demo)return{msg:'Demo data is on, so there is nothing to back up.'};
+ if(!c.u||!c.s)return{msg:'Enter the Worker URL and the secret first.'};
+ if(!/^https?:\/\/./i.test(c.u))return{msg:'The Worker URL must start with https://'};
+ if(!c.pw)return{msg:'Enter the library passphrase first. It encrypts the backup.'};
+ if(cb.busy||cb.rest)return{msg:'Another cloud task is running. Try again in a moment.'};
+ cb.busy=1;
+ try{const d=bkPayload(1,0);
+  if(d.cfg){const x=Object.assign({},d.cfg);delete x.pw;delete x.cbs;d.cfg=x}
+  if(!Object.keys(d).some(k=>k!=='cfg'))return{msg:'Nothing to back up yet.'};
+  const txt=JSON.stringify(d),h=await cbSha(txt);
+  if(LS('cbklast')&&h===LS('cbhash'))return{ok:1,msg:'Nothing changed since the last cloud backup.'};
+  const env=JSON.stringify({app:'vault',v:2,enc:true,kind:'cloud',t:Date.now(),seal:JSON.parse(await seal(d,c.pw))});
+  if(env.length>2e7)return{msg:'Backup is too large for one upload (over 20 MB).'};
+  if(auto)LS('cbat',Date.now());
+  const r=await cbCall('/backup','PUT',env,c.u,c.s);
+  if(r.ok){LS('cbklast',Date.now());LS('cbhash',h);localStorage.removeItem('cbfail');return{ok:1,msg:'Backed up '+cbFm(env.length)+', encrypted.'+(env.length>15e6?' It is getting large (over 15 MB).':'')}}
+  if(r.st)LS('cbfail',r.st);
+  return{msg:cbErr(r.st)}}
+ catch(e){return{msg:'Backup failed: '+((e&&e.message)||'unknown error')}}
+ finally{cb.busy=0;cbStat()}}
+async function cbAuto(){try{const c=cbCfg();if(demo||!c.a||!c.u||!c.s||!c.pw||cb.busy||cb.rest||!navigator.onLine)return;if(Date.now()-(LS('cbat')||0)<18e5)return;await cbBackup(1)}catch(e){}}
+async function cbRestore(){const m=t=>{const e=$('#cbm');if(e)e.textContent=t};cbSaveFields();const c=cbCfg(),pk=$('#cbpk');if(pk)pk.innerHTML='';
+ if(!c.u||!c.s)return m('Enter the Worker URL and the secret first.');
+ if(!c.pw)return m('Enter the library passphrase first. It decrypts the backup.');
+ if(cb.busy||cb.rest)return m('Another cloud task is running. Try again in a moment.');
+ if(!confirm('Restore from cloud?\n\nThis merges your cloud backup into this phone. Your newer local changes are kept. You need the same library passphrase that was used for the backup.'))return;
+ cb.rest=1;let V;
+ try{m('Looking for backups…');const r=await cbCall('/versions','GET',null,c.u,c.s);if(!r.ok)return m(cbErr(r.st));V=Array.isArray(r.j)?r.j:[];if(!V.length)return m('No cloud backup found yet.')}finally{cb.rest=0}
+ if(!pk)return;
+ pk.innerHTML='<div class="f"><label>Version to restore</label><select id="cbv">'+V.map((v,i)=>'<option value="'+(+v.v)+'"'+(i===0?' selected':'')+'>'+new Date(+v.t).toLocaleString()+' · '+cbFm(+v.bytes||0)+(i===0?' (newest)':'')+'</option>').join('')+'</select></div><div class="zsb one"><button class="btn" id="cbg">Restore this version</button></div>';
+ m('Pick a version, then tap Restore this version.');
+ $('#cbg').onclick=async()=>{const n=+$('#cbv').value||1,g0=$('#cbg');if(cb.busy||cb.rest)return;cb.rest=1;g0.disabled=true;
+  try{m('Downloading…');const g=await cbCall('/backup?v='+n,'GET',null,c.u,c.s);
+   if(!g.ok)return m(g.st===404?'That version no longer exists.':cbErr(g.st));
+   const e=g.j;if(!e||e.app!=='vault'||!e.enc||!e.seal)return m('Wrong passphrase or damaged backup.');
+   let d;try{d=await unseal(typeof e.seal==='string'?JSON.parse(e.seal):e.seal,c.pw);if(!d||typeof d!=='object'||Array.isArray(d))throw 0}catch(x){return m('Wrong passphrase or damaged backup.')}
+   const keep=LS('cfg')||{},n2=bkApply(d),cf=LS('cfg')||{};['cbu','cbs','cba','pw'].forEach(k=>{if(keep[k]!==undefined)cf[k]=keep[k]});LS('cfg',cf);
+   m('Restored '+n2+' item'+(n2===1?'':'s')+', reloading…');setTimeout(()=>location.reload(),900)}
+  catch(x){m('Restore failed: '+((x&&x.message)||'unknown error'))}
+  finally{cb.rest=0;g0.disabled=false}}}
+function cbUI(onPw){cbOnPw=onPw;const B=$('#cbn'),R=$('#cbr');if(!B||!R)return;const m=t=>{const e=$('#cbm');if(e)e.textContent=t};cbStat();
+ if(demo){B.disabled=true;m('Demo data is on: backing up is off. Restore still works, for a new phone.')}
+ ['cbu','cbs','cba','cbp'].forEach(i=>{const e=$('#'+i);if(e)e.addEventListener('change',()=>{cbSaveFields();cbStat()})});
+ B.onclick=async()=>{cbSaveFields();B.disabled=true;m('Backing up…');const r=await cbBackup(0);B.disabled=!!demo;m(r.msg);cbStat()};
+ R.onclick=cbRestore}
+function bkUI(){const B=BKEYS,m=t=>$('#bkm').textContent=t,
+ bkL=()=>{const e=$('#bkl'),t=LS('bklast');if(e)e.textContent=t?'Last backup: '+ago(t)+(Date.now()-t>7*864e5?' · older than a week, export a new one.':'.'):'No backup exported yet.'},
  b64=u=>{let r='';for(let i=0;i<u.length;i+=8192)r+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(r)},ub=x=>Uint8Array.from(atob(x),c=>c.charCodeAt(0)),
  key=async(pw,salt)=>crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:250000,hash:'SHA-256'},await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']),{name:'AES-GCM',length:256},false,['encrypt','decrypt']),
  mg=(a,b)=>{if(a==null)return b;if(Array.isArray(a)&&Array.isArray(b)){const x=new Set(a.map(v=>JSON.stringify(v)));return a.concat(b.filter(v=>!x.has(JSON.stringify(v))))}if(typeof a==='number'&&typeof b==='number')return Math.max(a,b);if(a&&b&&typeof a==='object'&&typeof b==='object'&&!Array.isArray(a)&&!Array.isArray(b))return Object.assign({},a,b);return b};
- $('#bke').onclick=async()=>{try{const ks=$('#bks').checked,kt=$('#bkt').checked,pw=$('#bkp').value;if((ks||kt)&&!pw)return m('Set a backup password first, keys are included.');
-  const d={};B.concat(ks?['cfg']:[],kt?['trk']:[]).forEach(k=>{const v=LS(k);if(v!=null)d[k]=v});const txt=JSON.stringify(d);let o={app:'vault',v:1,enc:!!pw};
+ const bkx=async share=>{try{const ks=$('#bks').checked,kt=$('#bkt').checked,pw=$('#bkp').value;if((ks||kt)&&!pw)return m('Set a backup password first, keys are included.');
+  const d=bkPayload(ks,kt);const txt=JSON.stringify(d);let o={app:'vault',v:1,enc:!!pw};
   if(pw){const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12)),ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},await key(pw,salt),new TextEncoder().encode(txt)));Object.assign(o,{salt:b64(salt),iv:b64(iv),ct:b64(ct)})}else o.data=d;
-  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(o)],{type:'application/json'}));a.download='vault-backup-'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);m('Exported'+(pw?' (encrypted)':'')+'.')}catch(e){m('Export failed: '+e.message)}};
- $('#bki').onclick=()=>$('#bkf').click();
+  const blob=new Blob([JSON.stringify(o)],{type:'application/json'}),nm='vault-backup-'+new Date().toISOString().slice(0,10)+'.json',done=w=>{LS('bklast',Date.now());bkL();m(w+(pw?' (encrypted)':'')+'.')};
+  if(share&&navigator.canShare){const f=new File([blob],nm,{type:'application/json'});if(navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'Vault backup'});return done('Shared')}}
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=nm;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);done('Exported')}catch(e){if(e&&e.name==='AbortError')return m('Cancelled.');m('Export failed: '+e.message)}};
+ $('#bke').onclick=()=>bkx(0);const bd=$('#bkd');if(bd)bd.onclick=()=>bkx(1);
+ bkL();$('#bki').onclick=()=>$('#bkf').click();
  $('#bkf').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const o=JSON.parse(await f.text());if(!o||o.app!=='vault')return m('Not a Vault backup file.');let d=o.data;
   if(o.enc){const pw=$('#bkp').value;if(!pw)return m('Enter the backup password above, then import again.');try{d=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:ub(o.iv)},await key(pw,ub(o.salt)),ub(o.ct))))}catch(x){return m('Wrong password or damaged file.')}}
-  const ok=B.concat(['cfg','trk']);let n=0;Object.keys(d||{}).forEach(k=>{if(ok.includes(k)&&d[k]!=null){LS(k,k==='trk'?d[k]:mg(LS(k),d[k]));n++}});m('Imported '+n+' item'+(n===1?'':'s')+', reloading…');setTimeout(()=>location.reload(),900)}catch(x){m('Import failed: '+x.message)}};}
+  const ok=B.concat(['cfg','trk']);let n=0;Object.keys(d||{}).forEach(k=>{if(ok.includes(k)&&d[k]!=null){LS(k,k==='trk'?d[k]:(k==='lsd'||k==='lsp')?lsAbsorb(LS(k)||{v:1,L:{}},d[k]):mg(LS(k),d[k]));n++}});m('Imported '+n+' item'+(n===1?'':'s')+', reloading…');setTimeout(()=>location.reload(),900)}catch(x){m('Import failed: '+x.message)}};}
 function route(keep){const h=decodeURIComponent(location.hash.slice(1))||'/',p=h.split('/');window.scrollTo(0,keep?scrollY:0);CL=null;if(!keep){edm=false;selm=0;selS.clear()}document.body.classList.toggle('slm',!!selm);
  if(!keep&&p[1]!=='list'&&p[1]!=='search'){q='';showQ=false}
  if(h==='/')home();else if(p[1]==='list'){const l=(D.lists||[]).find(x=>x.id===p.slice(2).join('/'));l?(CL=l,listing(l.name,l.items,'list')):home()}
@@ -848,7 +922,7 @@ async function stats(){
   `<div class="zstf">${hasC?'Totals come from your Trakt cache. ':'Connect Trakt in Settings for full totals. '}Hours are an estimate: movies use known runtimes where your lists have them, otherwise about ${kn?Math.round(kSum/kn):110} min; episodes count 42 min each. Genres, decades and ratings come from titles in your lists.</div></div>`)}
 // ---------- Health card (Settings) ----------
 async function storagePanel(){const el=$('#stg');if(!el)return;
- const N={snap:'Library snapshot',enr:'Info lookup cache',tov:'Trakt overlay',trk:'Trakt login',bdc:'Backdrop cache',myr:'My ratings',ops:'Phone edits',cfg:'Settings and keys',fav:'Favorites',lsp:'List changes',lsx:'Shared lists',lsd:'Lists data'},
+ const N={snap:'Library snapshot',enr:'Info lookup cache',tov:'Trakt overlay',trk:'Trakt login',bdc:'Backdrop cache',myr:'My ratings',ops:'Phone edits',cfg:'Settings and keys',fav:'Favorites',lsp:'List changes',lsx:'Shared lists',lsd:'Lists data',pfav:'Favourite celebrities',dth:'Title page style',bklast:'Last backup date',cbklast:'Last cloud backup',cbhash:'Cloud backup fingerprint',cbfail:'Cloud backup status',cbat:'Last automatic cloud backup'},
  fm=n=>n>=1e6?(n/1e6).toFixed(1)+' MB':Math.max(1,Math.round(n/1e3))+' KB';
  let a=[],u=0;try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i),q=k.length+(localStorage.getItem(k)||'').length;u+=q;a.push([k,q])}}catch(e){}
  a.sort((x,y)=>y[1]-x[1]);const LIM=5242880,top=a.slice(0,4),oth=u-top.reduce((x,y)=>x+y[1],0),segs=top.concat(oth>0?[['other',oth]]:[]),pc=Math.round(u/LIM*100);
@@ -867,6 +941,8 @@ async function healthPanel(){const el=$('#hlp');if(!el)return;
  else{const a=now-(S.updated||0);add(a<72*H?'ok':a<14*24*H?'warn':'bad','Library snapshot',ago(S.updated)||'unknown',nf(Object.keys(S.titles).length)+' titles · '+(D.lists||[]).length+' lists')}
  const P=(LS('ops')||[]).filter(o=>!o.up).length;
  add(!ghOK()?'warn':P?'warn':'ok','Phone edits',!ghOK()?'GitHub not set up':P?P+' waiting to upload':'All uploaded','List sync '+(LS('lsx')?'on':'off'));
+ {const bl=LS('bklast'),bd=bl?(now-bl)/864e5:0;add(!bl||bd>7?'warn':'ok','Backup',bl?ago(bl):'Never',!bl?'Export a backup file in Settings':bd>7?'Older than a week':'')}
+ {const cl=LS('cbklast'),cf=LS('cbfail'),cd=cl?(now-cl)/864e5:99,cc=cbCfg();add(cf===401?'bad':(!cl||cd>3)?'warn':'ok','Cloud backup',cl?ago(cl):'Never',cf===401?'The Worker rejected the secret':!cl?(cc.u&&cc.s?'Not backed up yet':'Optional: set up in Settings > Backup'):cd>3?'Older than 3 days':'Encrypted copy on your Worker')}
  if(!trkOK())add('warn','Trakt','Not connected','');
  else{const T=LS('trk')||{},left=(T.exp||0)-now;add(left>3*864e5?'ok':left>0?'warn':'bad','Trakt sign-in',left>0?'until '+new Date(T.exp).toLocaleDateString():'expired','Refreshes itself when used');
   const tl=LS('tlast')||0,n=Object.keys((LS('tov')||{}).m||{}).length;add(!tl?'bad':now-tl<12*H?'ok':now-tl<48*H?'warn':'bad','Trakt overlay',tl?ago(tl):'never',n+' titles saved on this phone');
@@ -1106,6 +1182,7 @@ async function shLoad(id,t){const dv=$('.dv');if(!dv||!dv.classList.contains('sh
   if(ln&&dv.classList.contains('spot'))dv.appendChild(ln);
   if(e.tg&&!$('.ftg')&&!dv.classList.contains('spot')){const hr=dv.querySelector('.hr');if(hr)hr.insertAdjacentHTML('afterend',`<p class="ftg">${esc(e.tg)}</p>`)}
   const rt=$('#shrt');if(rt&&e.vr){rt.innerHTML=`<div class="frr">${STI}<b>${e.vr.toFixed(1)}</b><small>TMDB · ${nv(e.vn)} votes</small></div>`;rt.hidden=false}}catch(x){}}
+setTimeout(()=>{try{if(typeof demo!=='undefined'&&demo)return;const bl=Math.max(LS('bklast')||0,LS('cbklast')||0),d=bl?(Date.now()-bl)/864e5:99,day=new Date().toISOString().slice(0,10);if(d>7&&LS('bknag')!==day&&(Object.keys(LS('fav')||{}).length||(D.lists||[]).length)){LS('bknag',day);toast(bl?'Last backup was '+Math.floor(d)+' days ago. See Settings > Backup.':'No backup yet. See Settings > Backup.')}}catch(e){}},4000);
 const dth=()=>LS('dth')!=='classic';let XID=null;const PPL={Acting:'Acting',Self:'Self',Directing:'Directing',Writing:'Writing',Producing:'Production',Creating:'Created'};
 const ppAge=(b,d)=>{if(!b)return'';const a=new Date(b+'T00:00:00'),z=d?new Date(d+'T00:00:00'):new Date();if(isNaN(a)||isNaN(z))return'';let y=z.getFullYear()-a.getFullYear();if(z.getMonth()<a.getMonth()||(z.getMonth()===a.getMonth()&&z.getDate()<a.getDate()))y--;return y>=0?String(y):''};
 const ppDate=s=>{if(!s)return'';const d=new Date(s+'T00:00:00');return isNaN(d)?'':d.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})};
@@ -1188,7 +1265,7 @@ function ppRender(pid,e,shell,bk){
  const sc=()=>{const b=$('#ppt');if(!b){removeEventListener('scroll',sc);return}b.classList.toggle('sc',scrollY>260)};addEventListener('scroll',sc,{passive:true});sc()}
 
 addEventListener('hashchange',()=>route());
-route();if(cfgOK()&&asOK())sync().then(r=>{if(r===true&&!/settings/.test(location.hash))route(true)});addEventListener('online',()=>{flush();lsFlush()});
+route();if(cfgOK()&&asOK())sync().then(r=>{if(r===true&&!/settings/.test(location.hash))route(true);setTimeout(cbAuto,2000)});else setTimeout(cbAuto,4000);addEventListener('visibilitychange',()=>{if(document.hidden)cbAuto()});addEventListener('online',()=>{flush();lsFlush()});
 addEventListener('visibilitychange',()=>{if(!document.hidden){flush();lsFlush()}if(!document.hidden&&cfgOK()&&asOK())sync().then(r=>{if(r===true&&!/settings|title/.test(location.hash))route(true)})});
 setTimeout(()=>enrKick(0),3000);addEventListener('visibilitychange',()=>{if(!document.hidden)enrKick(3000)});
 if(LS('tb')!==11){LS('tlast',0);LS('tb',11)}
