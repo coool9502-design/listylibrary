@@ -291,10 +291,10 @@ input.zqrg::-moz-range-track{height:3px;background:#3a3a3d;border-radius:2px}inp
 .cin .hi{flex:1;padding-bottom:2px}.cin .hi h2{font:700 clamp(22px,6.6vw,28px)/1.12 Inter,Roboto,system-ui,sans-serif;letter-spacing:-.02em}
 .cin .bg{gap:6px;margin:9px 0 6px}.cin .bg span{background:none;border:1px solid rgba(255,255,255,.28);border-radius:5px;padding:1px 7px;font-size:11.5px;font-weight:600;color:#D6D3CB}.cin .bg span.o{border-color:var(--gd);color:var(--gd)}
 .cin .gp{margin:16px 0 0}
-.spot .bgp{height:620px}.spot .bgp i{filter:brightness(.5) saturate(1.1)}.spot .hr{margin-top:140px}.ws.cmb{gap:12px}.cmb-l{display:flex;align-items:center;gap:12px;min-width:0}.cmb-b{flex:none;background:#f5c518;color:#000;font:900 17px/1 Inter,sans-serif;letter-spacing:-.04em;padding:6px 9px;border-radius:6px;text-decoration:none}
+.spot .bgp{height:620px}.spot .bgp i{filter:brightness(.5) saturate(1.1)}.spot .hr{margin-top:140px}.ws.cmb{gap:12px;padding:0;border-top:0}.cmb-l,.cmb-rt{padding:12px 0;align-self:stretch}.cmb-l{display:flex;align-items:center;gap:12px;min-width:0;flex:1;color:inherit;text-decoration:none}.cmb-l:active,.cmb-rt:active{opacity:.7}.cmb-b{flex:none;background:#f5c518;color:#000;font:900 17px/1 Inter,sans-serif;letter-spacing:-.04em;padding:6px 9px;border-radius:6px;text-decoration:none}
 .ws .cmb-r b{display:block;font:700 26px/1.1 Inter,Roboto,system-ui,sans-serif;font-variant-numeric:lining-nums tabular-nums;margin:0}.cmb-v{display:flex;align-items:center;gap:6px}.cmb-v .stx{width:20px;height:20px;filter:none}
 .ws .cmb-r small{display:block;margin-top:2px;color:var(--mu2);font-size:12.5px;font-weight:400;letter-spacing:0;text-transform:none;white-space:nowrap}
-.cmb-rt{display:flex;align-items:center;gap:12px;flex:none}.cmb-rt>div{text-align:right}.ws .cmb-w .wg{display:block;font-size:19px;font-weight:600}.ws .cmb-w em{display:block;margin-top:2px;font-style:normal;color:var(--mu2);font-size:14px}
+.cmb-rt{display:flex;align-items:center;justify-content:flex-end;gap:12px;flex:1}.cmb-rt>div{text-align:right}.ws .cmb-w .wg{display:block;font-size:19px;font-weight:600}.ws .cmb-w em{display:block;margin-top:2px;font-style:normal;color:var(--mu2);font-size:14px}
 .spot .gp{gap:8px}.spot .gp span{padding:5.6px 12.8px;font-size:11.2px}.spot .fln{justify-content:center;margin:28px 0 10px}.show .rb{display:none}.show .gp{justify-content:center}
 @keyframes ppin{from{opacity:0;transform:translateY(14px) scale(.96)}}@keyframes ppfade{from{opacity:0}}
 @media(prefers-reduced-motion:reduce){.ppf,.ppr .ppc,.ppg.fi{animation:none}}
@@ -406,7 +406,7 @@ async function castLoad(id,t){const el=$('#zcast');if(!el||(typeof demo!=='undef
  if(!e||!e.l.length){el.innerHTML='';return}
  const tot=tv?(+t.ep||0):0,ini=n=>n.split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0]).join('').toUpperCase();
  el.innerHTML=`<div class="sc2"><div class="dhd zch"><h3>Cast</h3><i class="zcl"></i></div><div class="zcs">${e.l.map((p,i)=>`<a class="zcp" style="--i:${i}" href="#/person/${p.i}">${PF()[p.i]?`<span class="zcv">${HRT}</span>`:''}<span class="zcf"><b>${esc(ini(p.n))}</b>${p.p?`<img loading="lazy" alt="" src="https://image.tmdb.org/t/p/w185${esc(p.p)}" onerror="this.remove()">`:''}</span><span class="zcn">${esc(p.n)}</span>${p.c?`<span class="zcc">${esc(p.c)}${p.x?` +${p.x}`:''}</span>`:''}${tv&&p.e?`<span class="zcx">${p.e>=1&&tot>=p.e?p.e+' of '+tot:p.e} ${p.e===1&&!(tot>=p.e)?'episode':'episodes'}</span>`:''}</a>`).join('')}</div></div>`}
-const APP_V='2.0 · 29 Nov 2026';
+const APP_V='2.1 · 29 Nov 2026';
 function settings(){const s=LS('cfg')||{},pf=LS('pref')||{},eyeS='<svg viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',
  kr=(id,v,pw,test,ac)=>`<div class="zkr"><input id="${id}" ${pw?'type="password"':''} value="${esc(v||'')}" autocomplete="${ac||'off'}" autocapitalize="none">${pw?`<button type="button" class="zbt eye" data-eye="${id}" aria-label="Show">${eyeS}</button>`:''}${test?`<button type="button" class="zbt" data-test="${test}">Test</button>`:''}</div>${test?`<div class="zres" id="zr-${test}"></div>`:''}`;
  app.innerHTML=`<header><button class="ib" id="b">${ic('back')}</button><h1>Settings</h1></header><main><div class="zset"><div class="zscard" id="hlp"></div>
@@ -1069,9 +1069,9 @@ function showTheme(id,t){const dv=$('.dv');if(!dv||!dv.classList.contains('show'
  ins(`<div class="fln" id="shln">${t.imdb?`<a href="https://www.imdb.com/title/${esc(t.imdb)}/" target="_blank" rel="noopener">IMDb</a><a href="https://trakt.tv/search/imdb/${esc(t.imdb)}" target="_blank" rel="noopener">Trakt</a>`:''}${m?`<a href="https://www.themoviedb.org/${m[1]}/${m[2]}" target="_blank" rel="noopener">TMDB</a>`:''}</div>`);if(sp){const z=$('#zrt'),l=$('#shln');dv.appendChild(l);if(z)dv.insertBefore(z,l);if(r&&!isTv)cmbCard(dv,t,r)}}
 // ---- Spotlight, movies only: IMDb rating and the watched / Trakt row become one card ----
 function cmbCard(dv,t,r){const ws=dv.querySelector('.ws');if(!ws||ws.querySelector('.cmb-l'))return;
- const L=document.createElement('div');L.className='cmb-l';
- L.innerHTML=(t.imdb?`<a class="cmb-b" href="https://www.imdb.com/title/${esc(t.imdb)}/" target="_blank" rel="noopener">IMDb</a>`:'')+`<div class="cmb-r"><div class="cmb-v"><b>${r.toFixed(1)}</b>${STI}</div>${t.votes?`<small>${nv(t.votes)} votes</small>`:''}</div>`;
- const a=L.querySelector('a');if(a)a.addEventListener('click',e=>e.stopPropagation());
+ const L=document.createElement(t.imdb?'a':'div');L.className='cmb-l';
+ if(t.imdb){L.href='https://www.imdb.com/title/'+t.imdb+'/';L.target='_blank';L.rel='noopener';L.setAttribute('aria-label','Open on IMDb');L.addEventListener('click',e=>e.stopPropagation())}
+ L.innerHTML=(t.imdb?'<span class="cmb-b">IMDb</span>':'')+`<div class="cmb-r"><div class="cmb-v"><b>${r.toFixed(1)}</b>${STI}</div>${t.votes?`<small>${nv(t.votes)} votes</small>`:''}</div>`;
  const R=document.createElement('div');R.className='cmb-rt',c=ws.firstElementChild;
  if(t.watched&&c){c.className='cmb-w';c.innerHTML=`<span class="wg">Watched</span>${t.wat?`<em>${esc(ago(t.wat))}</em>`:''}`}
  while(ws.firstChild)R.appendChild(ws.firstChild);ws.append(L,R);ws.classList.add('cmb')}
