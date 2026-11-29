@@ -252,6 +252,8 @@ input.zqrg::-moz-range-track{height:3px;background:#3a3a3d;border-radius:2px}inp
 .ppcr{margin-top:1px;font-size:12px;color:var(--mu2);display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
 .ppm{display:block;margin:22px auto 0;border:1px solid rgba(255,255,255,.2);background:none;color:#F4F1EA;border-radius:999px;padding:11px 24px;font:600 14px Inter,sans-serif}.ppm[hidden]{display:none}
 .ppo{position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.93);display:grid;place-items:center;animation:ppfade .2s both}.ppo img{max-width:92vw;max-height:88vh;border-radius:24px;box-shadow:0 20px 60px #000}
+/* backdrop = soft dark colour wash sampled from the photo */
+.pp .bgp{height:1100px;-webkit-mask-image:linear-gradient(#000 55%,transparent);mask-image:linear-gradient(#000 55%,transparent)}.pp .bgp i{inset:0;transform:none;filter:blur(34px) saturate(1.15);background-repeat:no-repeat;transition:opacity 1s}
 @keyframes ppin{from{opacity:0;transform:translateY(14px) scale(.96)}}@keyframes ppfade{from{opacity:0}}
 @media(prefers-reduced-motion:reduce){.ppf,.ppr .ppc,.ppg.fi{animation:none}}
 </style></head><body>
@@ -963,6 +965,11 @@ function ppPack(j){const cc=j.combined_credits||{},ex=j.external_ids||{},seen=ne
  (cc.cast||[]).forEach(x=>{const ch=String(x.character||''),self=/\b(self|himself|herself|themselves)\b/i.test(ch)||(x.genre_ids||[]).some(g=>g===10767||g===10763);add(x,self?'Self':'Acting')});
  (cc.crew||[]).forEach(x=>{const jb=String(x.job||''),d=jb==='Creator'?'Creating':jb==='Director'?'Directing':x.department==='Writing'?'Writing':/producer/i.test(jb)?'Producing':'';if(d)add(x,d,jb)});
  return{t:Date.now(),id:j.id,n:j.name||'',b:j.biography||'',bd:j.birthday||'',dd:j.deathday||'',pl:j.place_of_birth||'',pr:j.profile_path||'',dp:j.known_for_department||'',im:ex.imdb_id||'',ig:ex.instagram_id||'',tw:ex.twitter_id||'',cr}}
+function ppWash(el,u){const im=new Image();im.crossOrigin='anonymous';im.onload=()=>{try{if(!el.isConnected)return;const W=12,H=18,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.drawImage(im,0,0,W,H);const d=x.getImageData(0,0,W,H).data;
+ const avg=(x0,x1,y0,y1)=>{let r=0,g=0,b=0,n=0;for(let y=y0;y<y1;y++)for(let xx=x0;xx<x1;xx++){const o=(y*W+xx)*4,mx=Math.max(d[o],d[o+1],d[o+2]),mn=Math.min(d[o],d[o+1],d[o+2]),w=1+(mx-mn)/24;r+=d[o]*w;g+=d[o+1]*w;b+=d[o+2]*w;n+=w}return[r/n,g/n,b/n]};
+ const hsl=([r,g,b],l,sm)=>{r/=255;g/=255;b/=255;const mx=Math.max(r,g,b),mn=Math.min(r,g,b);let h=0,s=0;const L=(mx+mn)/2;if(mx!==mn){const dd=mx-mn;s=L>.5?dd/(2-mx-mn):dd/(mx+mn);h=mx===r?(g-b)/dd+(g<b?6:0):mx===g?(b-r)/dd+2:(r-g)/dd+4;h*=60}return`hsl(${h.toFixed(0)},${Math.round(Math.min(78,Math.max(sm,s*100*1.1)))}%,${l}%)`};
+ const a=hsl(avg(0,4,1,9),24,32),b=hsl(avg(8,12,1,9),22,30),m=hsl(avg(3,9,6,12),19,28),z=hsl(avg(0,12,11,18),16,26),bg=el.querySelector('.bgp i');
+ bg.style.backgroundImage=`radial-gradient(70% 30% at 12% 8%,${a},transparent 72%),radial-gradient(65% 32% at 92% 20%,${b},transparent 72%),radial-gradient(90% 34% at 50% 48%,${m},transparent 74%),radial-gradient(80% 30% at 30% 82%,${z},transparent 75%)`;bg.classList.add('on')}catch(e){}};im.src=u}
 async function person(pid){pid=String(pid||'').replace(/\D/g,'');if(!pid)return location.hash='#/';
  const bk=()=>history.length>1?history.back():location.hash='#/',live=()=>{const n=$('#ppb');return !!n&&n.isConnected&&location.hash.includes('/person/'+pid)};
  const shell=inner=>{app.innerHTML=`<div class="dv pp"><div class="bgp"><i></i></div><div class="ppt" id="ppt"><button class="cb" id="ppb" aria-label="Back">${ic('back')}</button><span id="ppn"></span></div>${inner}</div>`;$('#ppb').onclick=bk;tint($('.dv'),null,pid)};
@@ -995,12 +1002,11 @@ function ppRender(pid,e,shell,bk){
  +`<div class="pst">${stat('Birthday',ppDate(e.bd))}${stat(e.dd?'Died at':'Age',ag)}${stat('Credits',String(nUniq))}</div>`
  +(e.pl?`<div class="ppl">${SV('<path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>')}${esc(e.pl)}</div>`:'')
  +(bio?`<p class="ppbio" id="ppbio">${esc(bio)}</p>${bio.length>230?'<button class="mo ppbm" id="ppbm">More</button>':''}`:'')
- +(ds.length||vault.length?`<div class="ppch" id="ppch">${ds.map(d=>`<button data-pd="${d}">${PPL[d]}<small>${e.cr.filter(c=>c.d===d).length}</small></button>`).join('')}${vault.length?`<button class="v" data-pd="V">In your Vault<small>${vault.length}</small></button>`:''}</div>`:'')
- +(kf.length>=2?`<div class="ppsec"><div class="dhd zch"><h3>Known for</h3><i class="zcl"></i></div><div class="zcs ppr">${kf.map((c,i)=>cd(c,i)).join('')}</div></div>`:'')
  +(vault.length?`<div class="ppsec"><div class="dhd"><h3>From your Vault</h3><button class="mo" id="ppva">See all</button></div><div class="zcs ppr">${vault.slice(0,12).map((c,i)=>cd(c,i)).join('')}</div></div>`:'')
- +(ds.length||vault.length?`<div class="ppsec"><div class="dhd zch"><h3>Filmography</h3><i class="zcl"></i></div><div class="ppsr"><span id="ppcnt"></span><div class="ppsg"><button data-ps="new">Newest</button><button data-ps="pop">Popular</button></div></div><div class="ppg" id="ppg"></div><button class="ppm" id="ppmore" hidden></button></div>`:'<p class="msg" style="text-align:center;margin-top:30px">No credits listed yet.</p>'));
+ +(ds.length||vault.length?`<div class="ppch" id="ppch">${ds.map(d=>`<button data-pd="${d}">${PPL[d]}<small>${e.cr.filter(c=>c.d===d).length}</small></button>`).join('')}${vault.length?`<button class="v" data-pd="V">In your Vault<small>${vault.length}</small></button>`:''}</div>`:'')
+ +(ds.length||vault.length?`<div class="ppsec" style="margin-top:0"><div class="ppsr"><span id="ppcnt"></span><div class="ppsg"><button data-ps="new">Newest</button><button data-ps="pop">Popular</button></div></div><div class="ppg" id="ppg"></div><button class="ppm" id="ppmore" hidden></button></div>`:'<p class="msg" style="text-align:center;margin-top:30px">No credits listed yet.</p>'));
  $('#ppn').textContent=e.n;const dv=$('.dv');
- if(e.pr){const bg=dv.querySelector('.bgp i');bg.style.backgroundImage="url('https://image.tmdb.org/t/p/w500"+e.pr+"')";bg.classList.add('on');tint(dv,'https://image.tmdb.org/t/p/w185'+e.pr,e.n)}else tint(dv,null,e.n);
+ tint(dv,e.pr?'https://image.tmdb.org/t/p/w185'+e.pr:null,e.n);if(e.pr)ppWash(dv,'https://image.tmdb.org/t/p/w185'+e.pr);
  const g=$('#ppg');
  const paint=an=>{if(!g)return;const a=cur();g.innerHTML=a.length?a.slice(0,st.k).map(c=>cd(c)).join(''):'<div class="empty" style="grid-column:1/-1">Nothing here.</div>';if(an){g.classList.remove('fi');void g.offsetWidth;g.classList.add('fi')}
   $('#ppcnt').textContent=a.length+(a.length===1?' title':' titles');const m=$('#ppmore');m.hidden=a.length<=st.k;m.textContent='Show more ('+(a.length-st.k)+')';
