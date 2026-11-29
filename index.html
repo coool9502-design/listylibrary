@@ -295,6 +295,17 @@ input.zqrg::-moz-range-track{height:3px;background:#3a3a3d;border-radius:2px}inp
 .ws .cmb-r b{display:block;font:700 26px/1.1 Inter,Roboto,system-ui,sans-serif;font-variant-numeric:lining-nums tabular-nums;margin:0}.cmb-v{display:flex;align-items:center;gap:6px}.cmb-v .stx{width:20px;height:20px;filter:none}
 .ws .cmb-r small{display:block;margin-top:2px;color:var(--mu2);font-size:12.5px;font-weight:400;letter-spacing:0;text-transform:none;white-space:nowrap}
 .cmb-rt{display:flex;align-items:center;justify-content:flex-end;gap:12px;flex:1}.cmb-rt>div{text-align:right}.ws .cmb-w .wg{display:block;font-size:19px;font-weight:600}.ws .cmb-w em{display:block;margin-top:2px;font-style:normal;color:var(--mu2);font-size:14px}
+.ws.cm2{display:block;position:relative;padding:0;min-height:0;border-block:1px solid rgba(255,255,255,.16)}
+.cm2-g{position:relative;z-index:1;pointer-events:none;display:grid;grid-template-columns:auto auto 1fr auto;grid-template-rows:auto 24px auto;align-items:center;padding:6px 14px}.cm2-g>*{min-width:0}
+.c2-s{grid-column:3/5;grid-row:1;justify-self:stretch;display:flex;justify-content:flex-end;contain:inline-size;white-space:nowrap;font-size:8px;line-height:10px;letter-spacing:1.2px;font-weight:600;text-transform:uppercase;color:#A9A9B3;margin-bottom:2px}
+.c2-bd{grid-column:1;grid-row:2;margin-right:8px;background:#F5C518;color:#000;font:800 13px/16px Inter,Roboto,system-ui,sans-serif;padding:4px 6px;border-radius:6px;white-space:nowrap}
+.c2-rt{grid-column:2;grid-row:2;display:flex;align-items:center;gap:5px;font:700 22px/24px Inter,Roboto,system-ui,sans-serif;color:#fff}.c2-rt svg{width:20px;height:20px;flex:none}
+.c2-ep{grid-column:3;grid-row:2;justify-self:end;margin-right:10px;font:700 18px/24px Inter,Roboto,system-ui,sans-serif;color:#6FD39A;white-space:nowrap;text-align:right}
+.c2-tk{grid-column:4;grid-row:2/4;align-self:center;display:grid;place-items:center}.c2-tk .tkb,.c2-tk svg{width:38px;height:38px}
+.c2-v{grid-column:1;grid-row:3;justify-self:center;margin-right:8px;font-size:12px;line-height:14px;color:var(--mu2)}.c2-n{grid-column:2;grid-row:3;justify-self:start;font-size:12px;line-height:14px;color:var(--mu2)}
+.c2-c{grid-column:3;grid-row:3;justify-self:end;margin-right:10px;font-size:12px;line-height:14px;color:var(--mu2);white-space:nowrap;text-align:right}
+.cm2-lb,.cm2-rb{position:absolute;top:0;bottom:0;z-index:0;display:block;border:0;padding:0;background:transparent;border-radius:8px;cursor:pointer;color:inherit;transition:background .15s,transform .15s}.cm2-lb{left:0;width:42%}.cm2-rb{right:0;width:58%}
+.cm2-lb:hover,.cm2-rb:hover{background:rgba(255,255,255,.10)}.cm2-lb:active,.cm2-rb:active{transform:scale(.97);background:rgba(255,255,255,.16)}.cm2-lb:focus-visible,.cm2-rb:focus-visible{outline:2px solid #E8B84B;outline-offset:-2px}
 .spot .gp{gap:8px}.spot .gp span{padding:5.6px 12.8px;font-size:11.2px}.spot .fln{justify-content:center;margin:28px 0 10px}.show .rb{display:none}.show .gp{justify-content:center}
 @keyframes ppin{from{opacity:0;transform:translateY(14px) scale(.96)}}@keyframes ppfade{from{opacity:0}}
 @media(prefers-reduced-motion:reduce){.ppf,.ppr .ppc,.ppg.fi{animation:none}}
@@ -406,7 +417,7 @@ async function castLoad(id,t){const el=$('#zcast');if(!el||(typeof demo!=='undef
  if(!e||!e.l.length){el.innerHTML='';return}
  const tot=tv?(+t.ep||0):0,ini=n=>n.split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0]).join('').toUpperCase();
  el.innerHTML=`<div class="sc2"><div class="dhd zch"><h3>Cast</h3><i class="zcl"></i></div><div class="zcs">${e.l.map((p,i)=>`<a class="zcp" style="--i:${i}" href="#/person/${p.i}">${PF()[p.i]?`<span class="zcv">${HRT}</span>`:''}<span class="zcf"><b>${esc(ini(p.n))}</b>${p.p?`<img loading="lazy" alt="" src="https://image.tmdb.org/t/p/w185${esc(p.p)}" onerror="this.remove()">`:''}</span><span class="zcn">${esc(p.n)}</span>${p.c?`<span class="zcc">${esc(p.c)}${p.x?` +${p.x}`:''}</span>`:''}${tv&&p.e?`<span class="zcx">${p.e>=1&&tot>=p.e?p.e+' of '+tot:p.e} ${p.e===1&&!(tot>=p.e)?'episode':'episodes'}</span>`:''}</a>`).join('')}</div></div>`}
-const APP_V='2.1 · 29 Nov 2026';
+const APP_V='2.2 · 29 Nov 2026';
 function settings(){const s=LS('cfg')||{},pf=LS('pref')||{},eyeS='<svg viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',
  kr=(id,v,pw,test,ac)=>`<div class="zkr"><input id="${id}" ${pw?'type="password"':''} value="${esc(v||'')}" autocomplete="${ac||'off'}" autocapitalize="none">${pw?`<button type="button" class="zbt eye" data-eye="${id}" aria-label="Show">${eyeS}</button>`:''}${test?`<button type="button" class="zbt" data-test="${test}">Test</button>`:''}</div>${test?`<div class="zres" id="zr-${test}"></div>`:''}`;
  app.innerHTML=`<header><button class="ib" id="b">${ic('back')}</button><h1>Settings</h1></header><main><div class="zset"><div class="zscard" id="hlp"></div>
@@ -1065,8 +1076,8 @@ function showTheme(id,t){const dv=$('.dv');if(!dv||!dv.classList.contains('show'
  const ins=h=>{const d=document.createElement('div');d.innerHTML=h;const n=d.firstElementChild;after.insertAdjacentElement('afterend',n);after=n;return n};
  const cl=hi.querySelector('.cl'),cn=hi.querySelector('.cn');if(!sp&&cl&&cn){const w=ins('<div class="sc2" style="margin-top:20px"></div>');w.append(cl,cn)}
  const r=Number(t.rating)||0,m=/^(movie|tv):(\d+)$/.exec(id),isTv=t.kind==='tv'||/^tv:/.test(id);
- if(!(sp&&r&&!isTv))ins(r?`<div class="frt"><div class="frr">${STI}<b>${r.toFixed(1)}</b><small>IMDb${t.votes?' · '+nv(t.votes)+' votes':''}</small></div></div>`:'<div class="frt" id="shrt" hidden></div>');
- ins(`<div class="fln" id="shln">${t.imdb?`<a href="https://www.imdb.com/title/${esc(t.imdb)}/" target="_blank" rel="noopener">IMDb</a><a href="https://trakt.tv/search/imdb/${esc(t.imdb)}" target="_blank" rel="noopener">Trakt</a>`:''}${m?`<a href="https://www.themoviedb.org/${m[1]}/${m[2]}" target="_blank" rel="noopener">TMDB</a>`:''}</div>`);if(sp){const z=$('#zrt'),l=$('#shln');dv.appendChild(l);if(z)dv.insertBefore(z,l);if(r&&!isTv)cmbCard(dv,t,r)}}
+ if(!(sp&&r))ins(r?`<div class="frt"><div class="frr">${STI}<b>${r.toFixed(1)}</b><small>IMDb${t.votes?' · '+nv(t.votes)+' votes':''}</small></div></div>`:'<div class="frt" id="shrt" hidden></div>');
+ ins(`<div class="fln" id="shln">${t.imdb?`<a href="https://www.imdb.com/title/${esc(t.imdb)}/" target="_blank" rel="noopener">IMDb</a><a href="https://trakt.tv/search/imdb/${esc(t.imdb)}" target="_blank" rel="noopener">Trakt</a>`:''}${m?`<a href="https://www.themoviedb.org/${m[1]}/${m[2]}" target="_blank" rel="noopener">TMDB</a>`:''}</div>`);if(sp){const z=$('#zrt'),l=$('#shln');dv.appendChild(l);if(z)dv.insertBefore(z,l);if(r)(isTv?cmbTv:cmbCard)(dv,t,r)}}
 // ---- Spotlight, movies only: IMDb rating and the watched / Trakt row become one card ----
 function cmbCard(dv,t,r){const ws=dv.querySelector('.ws');if(!ws||ws.querySelector('.cmb-l'))return;
  const L=document.createElement(t.imdb?'a':'div');L.className='cmb-l';
@@ -1075,6 +1086,16 @@ function cmbCard(dv,t,r){const ws=dv.querySelector('.ws');if(!ws||ws.querySelect
  const R=document.createElement('div');R.className='cmb-rt',c=ws.firstElementChild;
  if(t.watched&&c){c.className='cmb-w';c.innerHTML=`<span class="wg">Watched</span>${t.wat?`<em>${esc(ago(t.wat))}</em>`:''}`}
  while(ws.firstChild)R.appendChild(ws.firstChild);ws.append(L,R);ws.classList.add('cmb')}
+// ---- Spotlight, series: IMDb rating + status / episode / Trakt become one compact grid row ----
+function cmbTv(dv,t,r){const ws=dv.querySelector('.ws');if(!ws||ws.classList.contains('cm2'))return;
+ const c=ws.firstElementChild,q=x=>c?c.querySelector(x):null,lab=q('small'),ep=q('b'),ct=q('em'),tk=ws.querySelector('.tkb'),tc=ws.id==='tkc';
+ const g=document.createElement('div');g.className='cm2-g';
+ g.innerHTML=(lab?`<div class="c2-s">${esc(lab.textContent)}</div>`:'')+(t.imdb?'<div class="c2-bd">IMDb</div>':'')+`<div class="c2-rt"><span>${r.toFixed(1)}</span>${STI}</div>`+(ep?`<div class="c2-ep">${esc(ep.textContent.replace('·',' · '))}</div>`:'')+'<div class="c2-tk"></div>'+(t.votes?`<div class="c2-v">votes</div><div class="c2-n">${nv(t.votes)}</div>`:'')+(ct?`<div class="c2-c">${esc(ct.textContent)}</div>`:'');
+ if(tk)g.querySelector('.c2-tk').appendChild(tk);
+ ws.textContent='';ws.classList.add('cm2');ws.removeAttribute('role');ws.removeAttribute('tabindex');
+ if(t.imdb){const a=document.createElement('a');a.className='cm2-lb';a.href='https://www.imdb.com/title/'+t.imdb+'/';a.target='_blank';a.rel='noopener';a.setAttribute('aria-label','Open IMDb ratings');a.addEventListener('click',e=>e.stopPropagation());ws.appendChild(a)}
+ if(tc){const b=document.createElement('button');b.type='button';b.className='cm2-rb';b.setAttribute('aria-label','Open Trakt history');ws.appendChild(b)}
+ ws.appendChild(g);if(tk&&tk.tagName==='A')tk.style.pointerEvents='auto'}
 async function shLoad(id,t){const dv=$('.dv');if(!dv||!dv.classList.contains('show')||(typeof demo!=='undefined'&&demo)||!D.tm)return;
  const m=/^(movie|tv):(\d+)$/.exec(id),ty=m?m[1]:t.kind==='tv'?'tv':'movie',live=()=>dv.isConnected&&location.hash.includes('/title/');let tid=m?m[2]:null;
  try{if(!tid&&t.imdb){const f=await tmj('/find/'+encodeURIComponent(t.imdb)+'?external_source=imdb_id');const r=(f[ty+'_results']||[])[0];tid=r&&r.id}
