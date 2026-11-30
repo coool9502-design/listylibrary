@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- Vault app @version 2026.11.30-radar2: Celebrity radar (#/radar) restyled AMOLED (black, gold accents, poster cards, face stacks); gold Radar chip + Celebrity radar card on home; link on Favourite celebrities -->
+<!-- Vault app @version 2026.11.30-radar3: radar upgrade (season-verified TV, local air times, filters/sort/search/hide, TBA, caching+retry). Prev radar2: Celebrity radar (#/radar) restyled AMOLED (black, gold accents, poster cards, face stacks); gold Radar chip + Celebrity radar card on home; link on Favourite celebrities -->
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#000000"><link rel="manifest" href="manifest.json">
@@ -333,6 +333,13 @@ input.zqrg::-moz-range-track{height:3px;background:#3a3a3d;border-radius:2px}inp
 .rdb{display:flex;flex-wrap:wrap}.rdac{display:inline-block;border:1px solid rgba(255,255,255,.18);border-radius:16px;padding:8px 14px;font-size:13px;margin:12px 8px 0 0;color:#ececf0;text-decoration:none}.rdac.gold{background:#f0b84a;border-color:#f0b84a;color:#1a1303;font-weight:600}
 .rdd{display:inline-block;width:8px;height:8px;border-radius:50%;background:#ff453a;margin-left:7px;vertical-align:middle}.rdd[hidden]{display:none}
 .rdch{border-color:#f0b84a;background:rgba(240,184,74,.12);color:#f6cf80;font-weight:600}
+.rdq{width:100%;box-sizing:border-box;background:#0b0b0c;border:1px solid #232326;border-radius:14px;padding:9px 13px;color:#ececf0;font:inherit;font-size:14px;margin:0 0 12px}
+.rdpc.z{opacity:.4}.rdpc b{font-weight:500;opacity:.7}a.rdpc{text-decoration:none}
+.rdhz{border:1px solid #232326;background:none;color:#a1a1a8;border-radius:14px;padding:5px 12px;font:inherit;font-size:12.5px;white-space:nowrap}.rdhz.on{border-color:#f0b84a;color:#f6cf80}
+.rdop{border:1px solid #232326;border-radius:16px;padding:12px;margin:0 0 12px;display:grid;gap:10px;font-size:13px;color:#d9d9de}.rdop label{display:flex;align-items:center;justify-content:space-between;gap:10px}.rdop select{background:#111;color:#ececf0;border:1px solid #232326;border-radius:10px;padding:5px 8px;font:inherit}.rdop .rr{display:flex;flex-wrap:wrap;gap:12px}
+.rdchg{display:inline-block;font-style:normal;font-size:10.5px;font-weight:600;color:#1a1303;background:#f0b84a;border-radius:8px;padding:1px 6px;margin-left:7px;vertical-align:middle}
+.rdtv{position:relative;display:block;width:100%;padding:0;border:0;border-radius:14px;overflow:hidden;background:#000;aspect-ratio:16/9;margin:0 0 12px}.rdtv img{width:100%;height:100%;object-fit:cover;opacity:.85}.rdtv span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:34px;color:#fff;text-shadow:0 2px 12px #000}.rdtv iframe{width:100%;height:100%;border:0}
+.rdmore{display:block;margin:14px auto}button.rdac{background:none;font:inherit;cursor:pointer}
 .rdcard{grid-column:span 2;background:linear-gradient(150deg,#2b1d06,#000 70%)!important;border:1px solid rgba(240,184,74,.35)}.rdcard b{color:#f6cf80;font-family:'Playfair Display',serif;font-size:20px}
 </style></head><body>
 <div id="app"></div>
@@ -1171,62 +1178,88 @@ async function dirLoad(id,t){const el=$('#zdir');if(!el||(typeof demo!=='undefin
  const nm=x=>String(x).toLowerCase().replace(/\s+/g,' ').trim();
  el.innerHTML=String(t.director).split(',').map(n=>{const nn=n.trim(),p=e.l.find(x=>nm(x.n)===nm(nn));return p?`<a href="#/person/${p.i}">${esc(nn)}</a>`:esc(nn)}).join(', ')}
 // ================= celebrity radar (#/radar): favourites' coming soon / in cinemas / on TV now (TMDB + OMDb) =================
-// Reads only PF() (favourite celebrities). Own caches: IndexedDB 'rdr' (credits + title details) and 'rdro' (OMDb), localStorage 'rdrs' (seen items, drives the dot on the home chip).
-// Touches no other cache. Movies: in cinemas = released in the last 45 days (theatrical date of the chosen region when TMDB has it). Shows: next/last episode within 21 days = on TV now.
-const RDR={tab:'soon',pe:'',open:''},rdrRG={WW:'Worldwide',US:'US',GB:'UK',IN:'India',PK:'Pakistan'};
-let rdrBusy=0,rdrOb=0,RDC=null,RDOUT=null,RDO={},RDPREV=null;
-const rdrHue=s=>{let k=0;for(const c of String(s))k=(k*31+c.charCodeAt(0))%360;return k},RIMG='https://image.tmdb.org/t/p/';
+// Reads only PF() (favourite celebrities). Own caches (schema v2): IndexedDB 'rdr' (meta), 'rdrp' (credits), 'rdrm' (movie details), 'rdrt' (show details + season check), 'rdro' (OMDb); localStorage 'rdrs' (seen items), 'rdrc' (options), 'rdrh' (hidden), 'rdrt'/'rdrf' (last tab / last failure).
+// Movies: in cinemas = released within the chosen window (theatrical date of the chosen region when TMDB has it). Shows: episode within the TV window = on TV now; air dates are converted to this device's time zone (estimated slot).
+const RIMG='https://image.tmdb.org/t/p/',RDR={tab:LS('rdrt')||'soon',pe:'',open:'',q:'',hz:'',pg:40,ch:0,opt:0},rdrRG={WW:'Worldwide',US:'US',GB:'UK',IN:'India',PK:'Pakistan'};
+const RDRD={roles:['Acting','Directing','Creating'],cw:45,tw:21,ld:0,so:'d',hv:'',sh:0},rdrRoleL={Acting:'Cast',Directing:'Director',Creating:'Creator',Writing:'Writer',Producing:'Producer'},rdrS=()=>Object.assign({},RDRD,LS('rdrc')||{});
+let rdrBusy=0,rdrOb=0,RDC=null,RDOUT=null,RDO={},RDPREV=null,RDX={},RDCTX={VI:{},T:{}},RDEK=0,RDEO=0;
+const rdrHue=s=>{let k=0;for(const c of String(s))k=(k*31+c.charCodeAt(0))%360;return k},rdrWait=ms=>new Promise(r=>setTimeout(r,ms)),rdrHid=()=>LS('rdrh')||{};
 function rdrFace(F,id){const f=F[id]||{},ini=String(f.n||'').split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0]).join('').toUpperCase();return `<i class="rdf" style="background:hsl(${rdrHue(id)},45%,36%)">${esc(ini)}${f.p?`<img alt="" src="${RIMG}w92${esc(f.p)}" onerror="this.remove()">`:''}</i>`}
 const rdrRegion=()=>{const r=LS('rdrg');return rdrRG[r]?r:'US'};
 const rdrIso=d=>new Date(d.getTime()-d.getTimezoneOffset()*6e4).toISOString().slice(0,10);
 const rdrToday=()=>rdrIso(new Date());
 const rdrAdd=(s,n)=>{const d=new Date(s+'T00:00:00');d.setDate(d.getDate()+n);return rdrIso(d)};
 const rdrDiff=s=>Math.round((new Date(s+'T00:00:00')-new Date(rdrToday()+'T00:00:00'))/864e5);
-const rdrLab=dt=>{const n=rdrDiff(dt);if(n===0)return'Today';if(n===1)return'Tomorrow';if(n===-1)return'Yesterday';const o=new Date(dt+'T00:00:00');return o.toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short',year:o.getFullYear()===new Date().getFullYear()?undefined:'numeric'})};
+const rdrLab=dt=>{if(!dt)return'Date TBA';const n=rdrDiff(dt),o=new Date(dt+'T00:00:00');if(n===0)return'Today';if(n===1)return'Tomorrow';if(n===-1)return'Yesterday';if(n>60)return o.toLocaleDateString(undefined,{month:'long',year:'numeric'});return o.toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short',year:o.getFullYear()===new Date().getFullYear()?undefined:'numeric'})};
 const rdrFd=dt=>{const o=new Date(dt+'T00:00:00');return isNaN(o)?dt:o.toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short',year:'numeric'})};
 const rdrRel=dt=>{const n=rdrDiff(dt);return n===0?'today':n===1?'tomorrow':n===-1?'yesterday':n>=60?'in '+Math.round(n/30.4)+' months':n>1?'in '+n+' days':-n+' days ago'};
+const rdrDtx=x=>{if(!x.date)return'TBA';if(rdrDiff(x.date)>60){const o=new Date(x.date+'T00:00:00');return o.toLocaleDateString(undefined,{day:'numeric',month:'short',year:o.getFullYear()===new Date().getFullYear()?undefined:'numeric'})}return rdrRel(x.date)};
 const rdrRt=m=>m>=60?(Math.floor(m/60)+'h '+(m%60?m%60+'m':'')).trim():m+'m';
+// TV air dates are origin-country dates; convert an estimated slot (primetime 9pm, US streamers 12am PT) to this device's date/time
+const rdrTZ={US:'America/New_York',CA:'America/Toronto',GB:'Europe/London',IE:'Europe/Dublin',IN:'Asia/Kolkata',PK:'Asia/Karachi',KR:'Asia/Seoul',JP:'Asia/Tokyo',AU:'Australia/Sydney',DE:'Europe/Berlin',FR:'Europe/Paris',ES:'Europe/Madrid',IT:'Europe/Rome',TR:'Europe/Istanbul',CN:'Asia/Shanghai',BR:'America/Sao_Paulo',MX:'America/Mexico_City'},rdrCvC={};
+function rdrOff(tz,t){const g={};new Intl.DateTimeFormat('en-US',{timeZone:tz,hourCycle:'h23',year:'numeric',month:'numeric',day:'numeric',hour:'numeric',minute:'numeric',second:'numeric'}).formatToParts(new Date(t)).forEach(p=>g[p.type]=+p.value);return(Date.UTC(g.year,g.month-1,g.day,g.hour,g.minute,g.second)-Math.floor(t/1e3)*1e3)/6e4}
+function rdrCv(ds,d){if(!ds)return{d:ds,t:''};const st=/netflix|prime video|amazon|hulu|disney|apple tv|paramount\+|peacock|\bmax\b|hbo max/i.test((d&&d.nw)||''),oc=(d&&d.oc)||'US',us=st&&oc==='US',tz=us?'America/Los_Angeles':(rdrTZ[oc]||'America/New_York'),hh=us?0:21,k=ds+tz+hh;
+ if(rdrCvC[k])return rdrCvC[k];let r={d:ds,t:''};try{const p=ds.split('-').map(Number),b=Date.UTC(p[0],p[1]-1,p[2],hh,0,0);let t=b-rdrOff(tz,b)*6e4;t=b-rdrOff(tz,t)*6e4;const dt=new Date(t);r={d:rdrIso(dt),t:dt.toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'})}}catch(e){}return rdrCvC[k]=r}
 function rdrVid(j){const vd=((j.videos||{}).results||[]).filter(v=>v.site==='YouTube'&&v.key),tr=['Trailer','Teaser'].map(k=>vd.filter(v=>v.type===k).sort((a,b)=>(b.official?1:0)-(a.official?1:0))[0]).find(Boolean);return tr?tr.key:''}
-function rdrPackM(j){const ex=j.external_ids||{},rd={},TT=new Set(['US','GB','IN','PK']);let th=0,ot='';
- ((j.release_dates||{}).results||[]).forEach(r=>{(r.release_dates||[]).forEach(x=>{const d=String(x.release_date||'').slice(0,10);if(!d)return;if(x.type===2||x.type===3){th=1;if(TT.has(r.iso_3166_1)&&(!rd[r.iso_3166_1]||d<rd[r.iso_3166_1]))rd[r.iso_3166_1]=d}else if(x.type===4||x.type===6){if(!ot||d<ot)ot=d}})});
- return{t:Date.now(),m:'movie',i:j.id,dt:j.release_date||'',ov:j.overview||'',tg:j.tagline||'',gl:(j.genres||[]).map(g=>g.name).slice(0,4),rt:j.runtime||0,im:j.imdb_id||ex.imdb_id||'',st:j.status||'',lg:j.original_language||'',po:j.poster_path||'',vr:j.vote_average||0,vn:j.vote_count||0,rd,th,ot,tr:rdrVid(j)}}
+function rdrPackM(j){const ex=j.external_ids||{},rd={},TT=new Set(['US','GB','IN','PK']);let th=0,ot='',pm='';
+ ((j.release_dates||{}).results||[]).forEach(r=>{(r.release_dates||[]).forEach(x=>{const d=String(x.release_date||'').slice(0,10);if(!d)return;if(x.type===2||x.type===3){th=1;if(TT.has(r.iso_3166_1)&&(!rd[r.iso_3166_1]||d<rd[r.iso_3166_1]))rd[r.iso_3166_1]=d}else if(x.type===4||x.type===6){if(!ot||d<ot)ot=d}else if(x.type===1){if(!pm||d<pm)pm=d}})});
+ return{t:Date.now(),m:'movie',i:j.id,dt:j.release_date||'',ov:j.overview||'',tg:j.tagline||'',gl:(j.genres||[]).map(g=>g.name).slice(0,4),rt:j.runtime||0,im:j.imdb_id||ex.imdb_id||'',st:j.status||'',lg:j.original_language||'',po:j.poster_path||'',vr:j.vote_average||0,vn:j.vote_count||0,rd,th,ot,pm,tr:rdrVid(j)}}
 function rdrPackT(j){const ex=j.external_ids||{},ep=e=>e&&e.air_date?{d:e.air_date,s:e.season_number||0,e:e.episode_number||0,n:e.name||''}:null,ns=j.number_of_seasons||0;
- return{t:Date.now(),m:'tv',i:j.id,dt:j.first_air_date||'',ov:j.overview||'',tg:j.tagline||'',gl:(j.genres||[]).map(g=>g.name).slice(0,4),rt:ns?ns+(ns===1?' season':' seasons'):'',im:ex.imdb_id||'',st:j.status||'',lg:j.original_language||'',po:j.poster_path||'',vr:j.vote_average||0,vn:j.vote_count||0,nw:((j.networks||[])[0]||{}).name||'',cb:(j.created_by||[]).map(p=>p.name).filter(Boolean).slice(0,3),nx:ep(j.next_episode_to_air),lx:ep(j.last_episode_to_air),ld:j.last_air_date||'',tr:rdrVid(j)}}
-function rdrMerge(C,F){const A={};Object.keys(C.P||{}).forEach(pid=>{if(!F[pid])return;((C.P[pid]||{}).cr||[]).forEach(c=>{const k=c.m+c.i;let x=A[k];if(!x)x=A[k]={m:c.m,i:c.i,t:c.t,y:c.y,dt:c.dt,p:c.p,v:c.v,n:c.n,pe:[]};if(!x.pe.some(q=>q.i===pid))x.pe.push({i:pid,n:F[pid].n||'',r:c.c||''})})});return A}
-function rdrBuild(C,rg){const F=PF(),A=rdrMerge(C,F),t0=rdrToday(),o={soon:[],cin:[],tv:[]},ek=e=>e?'/'+e.s+'x'+e.e:'',el=(e,p)=>e?p+'S'+p2(e.s)+'E'+p2(e.e):'';
- Object.keys(A).forEach(k=>{const x=A[k],d=x.m==='movie'?(C.M||{})[k]:(C.T||{})[k];x.k=k;x.d=d||null;x.im=(d&&d.im)||'';
-  if(x.m==='movie'){let dt=x.dt;if(d&&rg!=='WW'&&d.rd&&d.rd[rg])dt=d.rd[rg];if(!dt)return;x.date=dt;x.sig=k+'@'+dt;const n=rdrDiff(dt);
-   if(n>0)o.soon.push(x);else if(n>=-45){if(d&&!d.th&&d.ot){x.tag='New on TV / streaming';o.tv.push(x)}else o.cin.push(x)}}
-  else{if(!d)return;const ne=d.nx,le=d.lx,fd=d.dt;
-   if(fd&&fd>t0){x.date=fd;x.tag='New series';x.sig=k+'@'+fd;o.soon.push(x);return}
-   const nn=ne?rdrDiff(ne.d):null,ln=le?rdrDiff(le.d):null;
-   if(ne&&nn>=0&&nn<=21){x.date=ne.d;x.epl=el(ne,'Next ');x.nxt=1;x.sig=k+'@'+ne.d+ek(ne);o.tv.push(x)}
-   else if(le&&ln<=0&&ln>=-21){x.date=le.d;x.epl=el(le,'Aired ');x.sig=k+'@'+le.d+ek(le);o.tv.push(x)}
-   else if(ne&&nn>21){x.date=ne.d;x.tag=ne.e===1?'Season '+ne.s:el(ne,'');x.sig=k+'@'+ne.d+ek(ne);o.soon.push(x)}}});
- const dc=(a,b)=>a.date.localeCompare(b.date)||String(a.t).localeCompare(String(b.t));
+ return{t:Date.now(),m:'tv',i:j.id,dt:j.first_air_date||'',ov:j.overview||'',tg:j.tagline||'',gl:(j.genres||[]).map(g=>g.name).slice(0,4),rt:ns?ns+(ns===1?' season':' seasons'):'',im:ex.imdb_id||'',st:j.status||'',lg:j.original_language||'',po:j.poster_path||'',vr:j.vote_average||0,vn:j.vote_count||0,nw:((j.networks||[])[0]||{}).name||'',oc:(j.origin_country||[])[0]||'',cb:(j.created_by||[]).map(p=>p.name).filter(Boolean).slice(0,3),nx:ep(j.next_episode_to_air),lx:ep(j.last_episode_to_air),ld:j.last_air_date||'',tr:rdrVid(j)}}
+// season check: which favourites are credited in that season, and is the season dropped all at once
+function rdrPackS(s,sn,F){if(!s||!s.episodes)return null;const eps=s.episodes,ds=[...new Set(eps.map(e=>e.air_date).filter(Boolean))],cr=s.credits||{},ids=[],add=p=>{const i=String(p.id);if(F[i]&&ids.indexOf(i)<0)ids.push(i)};
+ (cr.cast||[]).concat(cr.crew||[]).forEach(add);eps.forEach(e=>(e.guest_stars||[]).concat(e.crew||[]).forEach(add));
+ return{s:sn,n:eps.length,bg:eps.length>1&&ds.length===1?1:0,ok:(cr.cast||[]).length+eps.length>0?1:0,ids}}
+function rdrMerge(C,F,S){const A={},ro=S?S.roles:RDRD.roles;Object.keys(C.P||{}).forEach(pid=>{if(!F[pid])return;((C.P[pid]||{}).cr||[]).forEach(c=>{
+ if(ro.indexOf(c.d)<0)return;if(S&&S.ld&&c.d==='Acting'&&(c.u||(c.o!=null&&c.o>10)))return;
+ const k=c.m+c.i;let x=A[k];if(!x)x=A[k]={m:c.m,i:c.i,t:c.t,y:c.y,dt:c.dt,p:c.p,v:c.v,n:c.n,pe:[]};if(!x.pe.some(q=>q.i===pid&&q.d===c.d))x.pe.push({i:pid,n:F[pid].n||'',r:c.c||'',d:c.d})})});return A}
+function rdrBuild(C,rg,S){S=S||rdrS();const F=PF(),A=rdrMerge(C,F,S),t0=rdrToday(),HD=rdrHid(),o={soon:[],cin:[],tv:[]};
+ Object.keys(A).forEach(k=>{if(HD[k]&&!S.sh)return;const x=A[k],d=x.m==='movie'?(C.M||{})[k]:(C.T||{})[k];x.k=k;x.d=d||null;x.im=(d&&d.im)||'';x.hid=HD[k]?1:0;
+  if(x.m==='movie'){let dt=x.dt||(d&&d.dt)||'';
+   if(!dt){x.date='';x.tba=1;x.sig=k;x.sv='';o.soon.push(x);return}
+   if(d&&rg!=='WW'){if(d.rd&&d.rd[rg])dt=d.rd[rg];else if(d.th)x.gd=1}
+   x.date=dt;x.sig=k;x.sv=dt;const n=rdrDiff(dt);if(n>0&&/-01-01$/.test(dt))x.ph=1;
+   if(n>0)o.soon.push(x);else if(n>=-S.cw){if(d&&!d.th&&(d.ot||d.pm)){x.tag='New on TV / streaming';o.tv.push(x)}else o.cin.push(x)}return}
+  if(!d){if(!x.dt){x.date='';x.tba=1;x.sig=k;x.sv='';o.soon.push(x)}return}
+  const ne=d.nx,le=d.lx,fd=d.dt,sc=d.sc;
+  if(fd&&fd>t0){const cv=rdrCv(fd,d);x.date=cv.d;x.at=cv.t;x.tag='New series';x.sig=k+'/S1';x.sv=x.date;o.soon.push(x);return}
+  const cvn=ne?rdrCv(ne.d,d):null,cvl=le?rdrCv(le.d,d):null,nn=cvn?rdrDiff(cvn.d):null,ln=cvl?rdrDiff(cvl.d):null;let e=null,cv=null,md='';
+  if(ne&&nn>=0&&nn<=S.tw){e=ne;cv=cvn;md='n'}else if(le&&ln<=0&&ln>=-S.tw){e=le;cv=cvl;md='l'}else if(ne&&nn>S.tw){e=ne;cv=cvn;md='s'}
+  if(!e)return;
+  const pe=(!sc||sc.s!==e.s||!sc.ok)?x.pe.slice():x.pe.filter(p=>(p.d!=='Acting'&&p.d!=='Directing')||sc.ids.indexOf(p.i)>-1);
+  if(!pe.length)return;x.pe=pe;x.date=cv.d;x.at=cv.t;x.sig=k+'/S'+e.s;const all=sc&&sc.s===e.s&&sc.bg;
+  if(md==='s'){x.sv=cv.d;x.tag=all&&e.e===1?'Season '+e.s+' · all episodes':e.e===1?'Season '+e.s:'S'+p2(e.s)+'E'+p2(e.e);o.soon.push(x)}
+  else{x.sv='';x.epl=all?'Season '+e.s+' · all '+sc.n+' episodes':(md==='n'?'Next ':'Aired ')+'S'+p2(e.s)+'E'+p2(e.e);if(md==='n')x.nxt=1;o.tv.push(x)}});
+ const dk=x=>x.date||'9999-12-31',dc=(a,b)=>dk(a).localeCompare(dk(b))||String(a.t).localeCompare(String(b.t));
  o.soon.sort(dc);o.cin.sort((a,b)=>dc(b,a));o.tv.sort((a,b)=>(b.nxt?1:0)-(a.nxt?1:0)||(a.nxt?dc(a,b):dc(b,a)));return o}
+async function rdrJ(p){let e;for(let i=0;i<3;i++){try{const j=await tmj(p);if(j&&j.status_code===25){await rdrWait(1400*(i+1));continue}if(j&&j.status_code===7){RDEK=1;return null}return j}catch(x){e=x;await rdrWait(500*Math.pow(2,i))}}throw e||'rl'}
+async function rdrLoad(){const[m,p,c,t]=await Promise.all([trkIdb('rdr'),trkIdb('rdrp'),trkIdb('rdrm'),trkIdb('rdrt')]);const C=m&&m.v===2?{v:2,t:m.t||0,mo:m.mo||0,P:p||{},M:c||{},T:t||{}}:{v:2,t:0,mo:0,P:{},M:{},T:{}};C.d={};return C}
+async function rdrSave(C){const w=[trkIdb('rdr',{v:2,t:C.t,mo:C.mo})];if(C.d.p)w.push(trkIdb('rdrp',C.P));if(C.d.m)w.push(trkIdb('rdrm',C.M));if(C.d.t)w.push(trkIdb('rdrt',C.T));await Promise.all(w)}
 async function rdrRefresh(force,prog){
  if(rdrBusy||typeof demo!=='undefined'&&demo||!D.tm||!navigator.onLine)return false;
- const F=PF(),ids=Object.keys(F);rdrBusy=1;let ok=true;
+ const F=PF(),ids=Object.keys(F),S=rdrS();rdrBusy=1;let ok=true;RDEK=0;
  try{
-  let C=(await trkIdb('rdr'))||{};C.v=1;C.P=C.P||{};C.M=C.M||{};C.T=C.T||{};
-  Object.keys(C.P).forEach(k=>{if(!F[k])delete C.P[k]});
-  const H=36e5,now=Date.now(),t0=rdrToday(),lo=rdrAdd(t0,-60),tvLo=rdrAdd(t0,-4400),recent=rdrAdd(t0,-400);
+  const C=await rdrLoad();Object.keys(C.P).forEach(k=>{if(!F[k]){delete C.P[k];C.d.p=1}});
+  const H=36e5,now=Date.now(),t0=rdrToday(),lo=rdrAdd(t0,-120),tvLo=rdrAdd(t0,-4400),recent=rdrAdd(t0,-400);
   const pool=async(list,fn)=>{let n=0;const w=async()=>{while(n<list.length){const x=list[n++];try{await fn(x)}catch(e){ok=false}}};await Promise.all([w(),w(),w(),w()])};
   const needP=ids.filter(id=>force||!C.P[id]||now-C.P[id].t>12*H);let dn=0,tot=needP.length;
-  await pool(needP,async pid=>{const j=await tmj('/person/'+pid+'/combined_credits');if(j&&(j.cast||j.crew)){const cr=ppPack({id:pid,combined_credits:j}).cr.filter(c=>(c.d==='Acting'||c.d==='Directing'||c.d==='Creating')&&c.dt&&(c.m==='tv'?(c.dt>=tvLo&&(c.e>=3||c.dt>=recent)):c.dt>=lo));C.P[pid]={t:Date.now(),cr}}else ok=false;dn++;if(prog)prog('Checking celebrities '+dn+'/'+tot)});
-  const A=rdrMerge(C,F),need=[];
+  await pool(needP,async pid=>{const j=await rdrJ('/person/'+pid+'/combined_credits');if(j&&(j.cast||j.crew)){const cr=ppPack({id:pid,combined_credits:j}).cr.filter(c=>c.d!=='Self'&&(c.dt?(c.m==='tv'?(c.dt>=tvLo&&(c.e>=1||c.dt>=recent)):c.dt>=lo):(c.d!=='Acting'||(c.o!=null&&c.o<=15))));C.P[pid]={t:Date.now(),cr};C.d.p=1}else ok=false;dn++;if(prog)prog('Checking celebrities '+dn+'/'+tot)});
+  const A=rdrMerge(C,F,S),need=[];
   Object.keys(A).forEach(k=>{const x=A[k],d=x.m==='movie'?C.M[k]:C.T[k];let ttl=12*H;
    if(x.m==='movie')ttl=(x.dt>=lo&&x.dt<=rdrAdd(t0,10))?12*H:48*H;else if(d&&(d.st==='Ended'||d.st==='Canceled')&&d.ld&&d.ld<lo)ttl=14*24*H;
    if(force||!d||now-d.t>ttl)need.push(x)});
-  need.sort((a,b)=>(a.m===b.m?0:a.m==='movie'?-1:1)||b.dt.localeCompare(a.dt));C.mo=need.length>100?1:0;need.length=Math.min(need.length,100);dn=0;tot=need.length;
-  await pool(need,async x=>{const k=x.m+x.i,j=await tmj('/'+x.m+'/'+x.i+'?append_to_response='+(x.m==='movie'?'release_dates,videos':'external_ids,videos'));if(j&&j.id){if(x.m==='movie')C.M[k]=rdrPackM(j);else C.T[k]=rdrPackT(j)}else ok=false;dn++;if(prog)prog('Checking titles '+dn+'/'+tot)});
-  Object.keys(C.M).forEach(k=>{if(!A[k])delete C.M[k]});Object.keys(C.T).forEach(k=>{if(!A[k])delete C.T[k]});
+  const pr=x=>!x.dt?400:x.m==='movie'||x.dt>t0?Math.abs(rdrDiff(x.dt)):30;need.sort((a,b)=>pr(a)-pr(b));
+  C.mo=need.length>100?1:0;need.length=Math.min(need.length,100);dn=0;tot=need.length;
+  await pool(need,async x=>{const k=x.m+x.i,j=await rdrJ('/'+x.m+'/'+x.i+'?append_to_response='+(x.m==='movie'?'release_dates,videos':'external_ids,videos'));
+   if(j&&j.id){if(x.m==='movie'){C.M[k]=rdrPackM(j);C.d.m=1}else{const d=rdrPackT(j),e=d.nx&&rdrDiff(d.nx.d)<=60?d.nx:d.lx;
+     if(e&&e.s>0&&!(d.dt>t0)){try{const s=await rdrJ('/tv/'+x.i+'/season/'+e.s+'?append_to_response=credits');d.sc=rdrPackS(s,e.s,F)}catch(z){}}
+     C.T[k]=d;C.d.t=1}}else ok=false;dn++;if(prog)prog('Checking titles '+dn+'/'+tot)});
+  Object.keys(C.M).forEach(k=>{if(!A[k]){delete C.M[k];C.d.m=1}});Object.keys(C.T).forEach(k=>{if(!A[k]){delete C.T[k];C.d.t=1}});
   if(ok||!C.t)C.t=Date.now();
-  await trkIdb('rdr',C);
+  await rdrSave(C);
  }catch(e){ok=false}
  rdrBusy=0;rdrDot();return ok}
-async function rdrOm(im){const r=await fetch('https://www.omdbapi.com/?apikey='+encodeURIComponent(D.om)+'&plot=full&i='+encodeURIComponent(im)),j=await r.json();omCount();
+async function rdrOm(im){const r=await fetch('https://www.omdbapi.com/?apikey='+encodeURIComponent(D.om)+'&plot=short&i='+encodeURIComponent(im)),j=await r.json();omCount();
  if(j.Response==='False'){const m=String(j.Error||'');if(/limit/i.test(m))throw 'lim';if(/api key/i.test(m))throw 'key';return{t:Date.now(),no:1}}
  const na=v=>v&&v!=='N/A'?String(v):'';
  return{t:Date.now(),r:parseFloat(j.imdbRating)||0,v:parseInt(String(j.imdbVotes||'').replace(/,/g,''),10)||0,pl:na(j.Plot),g:na(j.Genre),ra:na(j.Rated),rn:na(j.Runtime),lg:na(j.Language),co:na(j.Country),dr:na(j.Director),aw:na(j.Awards),rl:na(j.Released)}}
@@ -1234,19 +1267,19 @@ async function rdrOmRun(list){
  if(rdrOb||!D.om||typeof demo!=='undefined'&&demo||!navigator.onLine)return;rdrOb=1;let ch=0,n=0;const H=36e5,seen=new Set();
  try{for(const x of list){const im=x.im;if(!im||seen.has(im))continue;seen.add(im);const e=RDO[im],ttl=(x.m==='tv'||(x.date&&x.date>rdrAdd(rdrToday(),-365)))?24*H:7*24*H;
    if(e&&Date.now()-e.t<ttl)continue;if((LS('omoff')||0)>Date.now()||omUsed()>=470||n++>=25)break;if(!$('#rdl'))break;
-   try{RDO[im]=await rdrOm(im);ch++}catch(z){if(z==='lim')LS('omoff',Date.now()+6*H);if(z==='key')LS('omoff',Date.now()+24*H);break}
-   if(ch%4===0&&$('#rdl'))rdrList(1)}
+   try{RDO[im]=await rdrOm(im);ch++;Object.keys(RDX).filter(q=>RDX[q].im===im).forEach(rdrRep)}catch(z){if(z==='lim')LS('omoff',Date.now()+6*H);if(z==='key'){LS('omoff',Date.now()+24*H);RDEO=1;rdrStat()}break}}
   if(ch)await trkIdb('rdro',RDO)}catch(e){}
- rdrOb=0;if(ch&&$('#rdl')&&location.hash.indexOf('/radar')>-1)rdrList(1)}
-const rdrRate=(x,v,o)=>{if(v&&Number(v.rating)>0)return{r:Number(v.rating),n:v.votes||0,s:'IMDb'};if(o&&o.r>0)return{r:o.r,n:o.v,s:'IMDb'};const d=x.d;if(d&&d.vn>=20&&d.vr>0&&x.date<=rdrToday())return{r:d.vr,n:d.vn,s:'TMDB'};return null};
-function rdrRow(x,VI,T){const d=x.d||{},tv=x.m==='tv',vk=T[x.k]?x.k:(x.im&&VI[x.im])||'',v=vk?T[vk]:null,o=RDO[x.im]&&!RDO[x.im].no?RDO[x.im]:null,open=RDR.open===x.k,rr=rdrRate(x,v,o),F=PF(),hu=rdrHue(x.k),nw=!!(RDPREV&&x.sig&&!RDPREV[x.sig]);
+ rdrOb=0}
+const rdrRate=(x,v,o)=>{if(v&&Number(v.rating)>0)return{r:Number(v.rating),n:v.votes||0,s:'IMDb'};if(o&&o.r>0)return{r:o.r,n:o.v,s:'IMDb'};const d=x.d;if(d&&d.vn>=20&&d.vr>0&&!x.tba&&x.date<=rdrToday())return{r:d.vr,n:d.vn,s:'TMDB'};return null};
+function rdrWho(x,full){const m={},o=[];x.pe.forEach(p=>{if(!m[p.i]){m[p.i]={n:p.n,r:[]};o.push(p.i)}const q=m[p.i];if(p.d==='Acting'){if(p.r)q.ch=p.r}else q.r.push(rdrRoleL[p.d]||p.d)});
+ return o.slice(0,full?99:2).map(i=>{const q=m[i];return q.n+(o.length===1&&q.ch?' as '+q.ch:'')+(q.r.length?' · '+q.r.join(', '):'')}).join(', ')+(!full&&o.length>2?' +'+(o.length-2):'')}
+function rdrRow(x,VI,T){const d=x.d||{},tv=x.m==='tv',vk=T[x.k]?x.k:(x.im&&VI[x.im])||'',v=vk?T[vk]:null,o=RDO[x.im]&&!RDO[x.im].no?RDO[x.im]:null,open=RDR.open===x.k,rr=rdrRate(x,v,o),F=PF(),hu=rdrHue(x.k),sk=RDPREV&&x.sig?RDPREV[x.sig]:undefined,nw=!!(RDPREV&&x.sig&&sk===undefined),dg=!!(RDPREV&&x.sig&&sk!==undefined&&sk!==x.sv);
  let w=null;try{w=v?(wst(v)?[wst(v),stx(v,0)]:null):flSt(x.m,x.i,x.im,0)}catch(e){}
- const WC={w:'#30d158',p:'#0a95ff',d:'#ff453a',l:'#f2b84b'},pu=x.p||d.po,pi=pu?RIMG+'w185'+pu:(v&&v.poster)||'';
- const who=x.pe.slice(0,2).map(p=>p.n+(x.pe.length===1&&p.r?' as '+p.r:'')).join(', ')+(x.pe.length>2?' +'+(x.pe.length-2):'');
- const line=[tv?'Series':'Film',x.y||'',x.epl||x.tag||''].filter(Boolean).join(' · ');
- const rat=rr?`<span class="rdrt">★ ${rr.r.toFixed(1)} · ${rr.s}${rr.n?' '+nv(rr.n):''}</span>`:(x.date>rdrToday()?'<span class="rdrt" style="color:#8e8e95;font-weight:400">Not rated yet</span>':'');
- return `<div class="rdcd" data-rk="${esc(x.k)}" style="background:linear-gradient(135deg,hsla(${hu},50%,17%,.55),#000 58%)"><button type="button" class="rdt" aria-expanded="${open}"><span class="rdpo${pi?' hi':''}" style="background:linear-gradient(160deg,hsl(${hu},55%,38%),hsl(${(hu+40)%360},45%,14%))">${pi?`<img loading="lazy" alt="" src="${esc(pi)}" onerror="this.parentNode.classList.remove('hi');this.remove()">`:''}<b>${esc(x.t)}</b></span><span class="rdbd"><span class="rdti">${esc(x.t)}${nw?'<i class="rdnw" title="New"></i>':''}</span><span class="rdsm">${esc(line)}</span><span class="rdsm rdwho"><span class="rdfc">${x.pe.slice(0,3).map(p=>rdrFace(F,p.i)).join('')}</span>${esc(who)}</span>${rat}${w&&w[0]?`<span class="rdw" style="color:${WC[w[0]]||'#9a9a9f'}">${esc(w[1])}</span>`:''}</span><span class="rddt">${esc(rdrRel(x.date))}</span></button>${open?`<div class="rddx">${rdrX(x,vk,v,o,T)}</div>`:''}</div>`}
-function rdrX(x,vk,v,o,T){const d=x.d||{},tv=x.m==='tv',rel=x.date<=rdrToday(),L=[];
+ const WC={w:'#30d158',p:'#0a95ff',d:'#ff453a',l:'#f2b84b'},pu=x.p||d.po,pi=pu?RIMG+'w185'+pu:(v&&v.poster)||'',fc=[...new Set(x.pe.map(p=>p.i))].slice(0,3);
+ const line=[tv?'Series':'Film',x.y||'',x.epl||x.tag||'',x.at?'≈ '+x.at:'',x.gd?'global date':'',x.ph?'date unconfirmed':''].filter(Boolean).join(' · ');
+ const rat=rr?`<span class="rdrt">★ ${rr.r.toFixed(1)} · ${rr.s}${rr.n?' '+nv(rr.n):''}</span>`:(x.tba||x.date>rdrToday()?'<span class="rdrt" style="color:#8e8e95;font-weight:400">Not rated yet</span>':'');
+ return `<div class="rdcd" data-rk="${esc(x.k)}" style="background:linear-gradient(135deg,hsla(${hu},50%,17%,.55),#000 58%)"><button type="button" class="rdt" aria-expanded="${open}"><span class="rdpo${pi?' hi':''}" style="background:linear-gradient(160deg,hsl(${hu},55%,38%),hsl(${(hu+40)%360},45%,14%))">${pi?`<img loading="lazy" alt="" src="${esc(pi)}" onerror="this.parentNode.classList.remove('hi');this.remove()">`:''}<b>${esc(x.t)}</b></span><span class="rdbd"><span class="rdti">${esc(x.t)}${nw?'<i class="rdnw" title="New"></i>':''}${dg?'<i class="rdchg">Date changed</i>':''}</span><span class="rdsm">${esc(line)}</span><span class="rdsm rdwho"><span class="rdfc">${fc.map(i=>rdrFace(F,i)).join('')}</span>${esc(rdrWho(x))}</span>${rat}${w&&w[0]?`<span class="rdw" style="color:${WC[w[0]]||'#9a9a9f'}">${esc(w[1])}</span>`:''}</span><span class="rddt">${esc(rdrDtx(x))}</span></button>${open?`<div class="rddx">${rdrX(x,vk,v,o,T)}</div>`:''}</div>`}
+function rdrX(x,vk,v,o,T){const d=x.d||{},tv=x.m==='tv',rel=!x.tba&&x.date<=rdrToday();
  const syn=(v&&v.overview)||(o&&o.pl)||d.ov||'';
  const gl=(v&&v.gl&&v.gl.length)?v.gl:(o&&o.g?o.g.split(',').map(s=>s.trim()).filter(Boolean):(d.gl||[]));
  const rt=tv?[d.rt,o&&o.rn?o.rn+' / ep':''].filter(Boolean).join(' · '):((o&&o.rn)||(d.rt?rdrRt(d.rt):''));
@@ -1256,51 +1289,86 @@ function rdrX(x,vk,v,o,T){const d=x.d||{},tv=x.m==='tv',rel=x.date<=rdrToday(),L
  const trl=d.tr?'https://www.youtube.com/watch?v='+encodeURIComponent(d.tr):ytq({title:x.t,year:x.y,kind:tv?'tv':'movie'});
  let h='';if(d.tg)h+=`<div class="rdkv" style="font-style:italic;color:var(--mute)">${esc(d.tg)}</div>`;
  h+=syn?`<p>${esc(syn)}</p>`:'<p class="mu">No synopsis yet.</p>';
+ if(d.tr)h+=`<button type="button" class="rdtv" data-yt="${esc(d.tr)}" aria-label="Play trailer"><img loading="lazy" alt="" src="https://img.youtube.com/vi/${esc(d.tr)}/mqdefault.jpg"><span>▶</span></button>`;
  h+=gl.length?`<div>${gl.map(g=>`<span class="rdgn">${esc(g)}</span>`).join('')}</div>`:'';
  h+=meta?`<div class="rdkv">${esc(meta)}</div>`:'';
- h+=kv('Featuring',x.pe.map(p=>p.n+(p.r?' as '+p.r:'')).join(', '));
+ h+=kv('Featuring',rdrWho(x,1));
  h+=tv?kv('Created by',(d.cb||[]).join(', ')):kv('Director',o&&o.dr);
  h+=kv('Network',tv?d.nw:'');
- h+=kv(tv?'Premiered':'Released',tv?(d.dt?rdrFd(d.dt):''):(o&&o.rl)||rdrFd(x.date));
+ h+=kv(tv?'Premiered':'Released',tv?(d.dt?rdrFd(d.dt):''):(o&&o.rl)||(x.date?rdrFd(x.date):''));
  if(tv){h+=kv('Next episode',epx(d.nx));h+=kv('Last aired',epx(d.lx));h+=kv('Status',d.st)}
  h+=kv('Awards',o&&o.aw);
  if(rel&&!v&&!o&&!D.om)h+='<div class="rdkv" style="color:var(--mute)">No OMDb key on this phone, so only TMDB info is shown.</div>';
- h+=`<div class="rdb"><a class="rdac gold" href="${esc(trl)}" target="_blank" rel="noopener">Trailer</a>${x.im?`<a class="rdac" href="https://www.imdb.com/title/${esc(x.im)}/" target="_blank" rel="noopener">IMDb</a>`:''}<a class="rdac" href="${vk?'#/title/'+encodeURIComponent(vk):'#/film/'+x.m+'/'+x.i}">${vk?'Open in Vault':'Open full page'}</a></div>`;return h}
-function rdrList(keep){const el=$('#rdl');if(!el||!RDOUT)return;const T=D.titles||{},VI={};for(const q in T)if(T[q]&&T[q].imdb)VI[T[q].imdb]=q;
- const a=RDR.pe?RDOUT[RDR.tab].filter(x=>x.pe.some(p=>p.i===RDR.pe)):RDOUT[RDR.tab],y=scrollY;
- if(!a.length){el.innerHTML='<div class="empty">'+({soon:'No upcoming releases found for your favourite celebrities.',cin:'Nothing from your favourites is in cinemas right now (released in the last 6 weeks, region: '+esc(rdrRG[rdrRegion()])+').',tv:'Nothing from your favourites is on TV right now.'}[RDR.tab])+'<br><span class="mu" style="font-size:13px">Dates come from TMDB and can change.</span></div>';return}
- let last='',h='';a.forEach(x=>{const l=rdrLab(x.date);if(l!==last){h+=`<div class="zugh">${esc(l)}</div>`;last=l}h+=rdrRow(x,VI,T)});el.innerHTML=h;if(keep)window.scrollTo(0,y);
- el.querySelectorAll('[data-rk]').forEach(r=>r.querySelector('.rdt').onclick=()=>{const k=r.dataset.rk;RDR.open=RDR.open===k?'':k;rdrList(1);const n=el.querySelector('[data-rk="'+k.replace(/"/g,'')+'"]');if(RDR.open&&n)n.scrollIntoView({block:'nearest',behavior:'smooth'});
-  if(RDR.open&&RDR.tab!=='soon'){const x=a.find(q=>q.k===k);if(x&&!VI[x.im])rdrOmRun([x])}});
- if(RDR.tab!=='soon')rdrOmRun(a.filter(x=>!VI[x.im]&&!T[x.k]))}
-function rdrStat(txt){const e=$('#rdm');if(!e)return;const C=RDC;e.innerHTML='<span>'+(txt?esc(txt):(C&&C.t?'Updated '+esc(agoM(C.t)):'Not loaded yet'))+'</span>'+(RDR.tab!=='tv'?'<button type="button" class="rdp" id="rdrg">Region · '+esc(rdrRG[rdrRegion()])+'</button>':'')+(rdrBusy?'':'<button type="button" class="rdp" id="rdf">Refresh</button>');const b=$('#rdf');if(b)b.onclick=()=>rdrGo(true);const g=$('#rdrg');if(g)g.onclick=()=>{const k=Object.keys(rdrRG);LS('rdrg',k[(k.indexOf(rdrRegion())+1)%k.length]);RDR.open='';rdrPaint()}}
-function rdrSigs(O){const s={};['soon','cin','tv'].forEach(k=>O[k].forEach(x=>{if(x.sig)s[x.sig]=1}));return s}
-function rdrSeen(){try{if(!RDOUT)return;LS('rdrs',{t:Date.now(),k:rdrSigs(RDOUT)});const e=$('#rdd');if(e)e.hidden=true}catch(e){}}
-async function rdrDot(){try{const e=$('#rdd'),q=$('#rdn');if(!e&&!q)return;const s=LS('rdrs');if(!s||!s.k){if(e)e.hidden=true;return}const C=await trkIdb('rdr');if(!C||!C.P){if(e)e.hidden=true;return}const n=rdrSigs(rdrBuild(C,rdrRegion())),c=Object.keys(n).filter(k=>!s.k[k]).length;if(e)e.hidden=!c;if(q)q.textContent=c?' · '+c+' new':''}catch(x){}}
+ h+=`<div class="rdb"><a class="rdac gold" href="${esc(trl)}" target="_blank" rel="noopener">Trailer</a>${x.im?`<a class="rdac" href="https://www.imdb.com/title/${esc(x.im)}/" target="_blank" rel="noopener">IMDb</a>`:''}<a class="rdac" href="${vk?'#/title/'+encodeURIComponent(vk):'#/film/'+x.m+'/'+x.i}">${vk?'Open in Vault':'Open full page'}</a><button type="button" class="rdac rdhd" data-hk="${esc(x.k)}">${x.hid?'Unhide':'Hide'}</button></div>`;return h}
+function rdrCtx(){const T=D.titles||{},VI={};for(const q in T)if(T[q]&&T[q].imdb)VI[T[q].imdb]=q;RDCTX={VI,T}}
+function rdrBind(c){const t=c.querySelector('.rdt');if(t)t.onclick=()=>rdrTog(c.dataset.rk);
+ c.querySelectorAll('.rdtv').forEach(b=>b.onclick=()=>{const d=document.createElement('div');d.className='rdtv';d.innerHTML='<iframe src="https://www.youtube-nocookie.com/embed/'+encodeURIComponent(b.dataset.yt)+'?autoplay=1&rel=0" allow="autoplay; encrypted-media; fullscreen" allowfullscreen></iframe>';b.replaceWith(d)});
+ c.querySelectorAll('.rdhd').forEach(b=>b.onclick=()=>{const h=rdrHid(),k=b.dataset.hk;if(h[k])delete h[k];else h[k]=1;LS('rdrh',h);RDR.open='';rdrPaint()})}
+function rdrRep(k){const x=RDX[k];if(!x)return;document.querySelectorAll('#rdl [data-rk="'+k+'"]').forEach(n=>{const t=document.createElement('div');t.innerHTML=rdrRow(x,RDCTX.VI,RDCTX.T);const c=t.firstElementChild;n.replaceWith(c);rdrBind(c)})}
+function rdrTog(k){const p=RDR.open;RDR.open=p===k?'':k;if(p)rdrRep(p);if(RDR.open){rdrRep(RDR.open);const n=document.querySelector('#rdl [data-rk="'+RDR.open+'"]');if(n)n.scrollIntoView({block:'nearest',behavior:'smooth'});const x=RDX[RDR.open];if(x&&RDR.tab!=='soon'&&!RDCTX.VI[x.im])rdrOmRun([x])}}
+function rdrSel(tab,skipPe){const S=rdrS(),T=RDCTX.T,VI=RDCTX.VI,q=RDR.q.trim().toLowerCase();let a=(RDOUT?RDOUT[tab]:[]).filter(x=>{
+  if(!skipPe&&RDR.pe&&!x.pe.some(p=>p.i===RDR.pe))return false;
+  if(q&&!(x.t.toLowerCase().includes(q)||x.pe.some(p=>p.n.toLowerCase().includes(q))))return false;
+  if(tab==='soon'&&RDR.hz){const n=x.tba?null:rdrDiff(x.date);if(RDR.hz==='t'?!x.tba:(x.tba||(RDR.hz==='w'?n>7:RDR.hz==='m'?n>31:n<=31)))return false}
+  if(S.hv){const vk=T[x.k]?x.k:(x.im&&VI[x.im])||'';if(vk){if(S.hv==='all'||wst(T[vk])==='w')return false}else{let w=null;try{w=flSt(x.m,x.i,x.im,0)}catch(e){}if(w&&w[0]==='w')return false}}
+  return true});
+ if(S.so==='r'){const rt=x=>{const vk=T[x.k]?x.k:(x.im&&VI[x.im])||'',r=rdrRate(x,vk?T[vk]:null,RDO[x.im]&&!RDO[x.im].no?RDO[x.im]:null);return r?r.r:-1};a=a.slice().sort((p,q)=>rt(q)-rt(p))}else if(S.so==='t')a=a.slice().sort((p,q)=>p.t.localeCompare(q.t));
+ return a}
+function rdrList(){const el=$('#rdl');if(!el||!RDOUT)return;rdrCtx();const S=rdrS(),T=RDCTX.T,VI=RDCTX.VI,a=rdrSel(RDR.tab),y=scrollY,F=PF();
+ if(!a.length){el.innerHTML='<div class="empty">'+({soon:'No upcoming releases found for your favourite celebrities.',cin:'Nothing from your favourites is in cinemas right now (released in the last '+S.cw+' days, region: '+esc(rdrRG[rdrRegion()])+').',tv:'Nothing from your favourites is on TV right now (episodes within '+S.tw+' days).'}[RDR.tab])+'<br><span class="mu" style="font-size:13px">Dates come from TMDB and can change.</span></div>';RDX={};return}
+ RDX={};a.forEach(x=>RDX[x.k]=x);const lim=RDR.pg;let h='',last='',n=0;
+ if(S.so==='p'){Object.keys(F).forEach(id=>{const g=a.filter(x=>x.pe.some(p=>p.i===id));if(!g.length||n>=lim)return;h+=`<div class="zugh" style="display:flex;align-items:center;gap:8px">${rdrFace(F,id)}${esc(F[id].n)}</div>`;g.forEach(x=>{if(n++<lim)h+=rdrRow(x,VI,T)})})}
+ else a.slice(0,lim).forEach(x=>{if(S.so==='d'){const l=rdrLab(x.date);if(l!==last){h+=`<div class="zugh">${esc(l)}</div>`;last=l}}h+=rdrRow(x,VI,T)});
+ if(a.length>lim)h+=`<button type="button" class="rdp rdmore" id="rdmore">Show more (${a.length-lim})</button>`;
+ el.innerHTML=h;el.querySelectorAll('[data-rk]').forEach(rdrBind);const mb=$('#rdmore');if(mb)mb.onclick=()=>{RDR.pg+=40;rdrList()};window.scrollTo(0,y);
+ if(RDR.tab!=='soon')rdrOmRun(a.slice(0,lim).filter(x=>!VI[x.im]&&!T[x.k]))}
+function rdrStat(txt){const e=$('#rdm');if(!e)return;const C=RDC,stale=C&&C.t&&Date.now()-C.t>432e5,t=txt||(C&&C.t?(navigator.onLine?'':'Offline · showing cached data · ')+'Updated '+agoM(C.t):'Not loaded yet');
+ e.innerHTML='<span'+(stale&&!txt?' style="color:#f2b84b"':'')+'>'+esc(t)+(!txt&&RDEK?' · <a href="#/settings">TMDB key rejected, check Settings</a>':'')+(!txt&&RDEO?' · <a href="#/settings">OMDb key rejected</a>':'')+'</span>'+(RDR.tab!=='tv'?'<button type="button" class="rdp" id="rdrg">Region · '+esc(rdrRG[rdrRegion()])+'</button>':'')+'<button type="button" class="rdp" id="rdop">Options</button>'+(rdrBusy?'':'<button type="button" class="rdp" id="rdf">Refresh</button>');
+ const b=$('#rdf');if(b)b.onclick=()=>rdrGo(true);const g=$('#rdrg');if(g)g.onclick=()=>{const k=Object.keys(rdrRG);LS('rdrg',k[(k.indexOf(rdrRegion())+1)%k.length]);RDR.open='';rdrPaint()};const o=$('#rdop');if(o)o.onclick=()=>{RDR.opt=RDR.opt?0:1;rdrOpts()}}
+function rdrOpts(){const e=$('#rdo');if(!e)return;if(!RDR.opt){e.innerHTML='';return}
+ const S=rdrS(),hn=Object.keys(rdrHid()).length,op=(a,v,l)=>`<option value="${v}"${String(a)===String(v)?' selected':''}>${l}</option>`;
+ e.innerHTML=`<div class="rdop"><label>Sort<select data-o="so">${op(S.so,'d','Date')}${op(S.so,'r','Rating')}${op(S.so,'p','By celebrity')}${op(S.so,'t','Title')}</select></label><label>In cinemas window<select data-o="cw">${[30,45,60].map(n=>op(S.cw,n,n+' days')).join('')}</select></label><label>On TV window<select data-o="tw">${[7,14,21].map(n=>op(S.tw,n,n+' days')).join('')}</select></label><label>Hide<select data-o="hv">${op(S.hv,'','Nothing')}${op(S.hv,'w','Watched')}${op(S.hv,'all','Everything in my Vault')}</select></label><div class="rr">${Object.keys(rdrRoleL).map(r=>`<label style="gap:6px"><input type="checkbox" data-r="${r}"${S.roles.indexOf(r)>-1?' checked':''}>${rdrRoleL[r]}</label>`).join('')}</div><label>Leads only (top-billed cast)<input type="checkbox" data-o="ld"${S.ld?' checked':''}></label><label>Show hidden titles (${hn})<input type="checkbox" data-o="sh"${S.sh?' checked':''}></label></div>`;
+ e.querySelectorAll('[data-o]').forEach(i=>i.onchange=()=>{const c=Object.assign({},rdrS()),k=i.dataset.o;c[k]=i.type==='checkbox'?(i.checked?1:0):(k==='cw'||k==='tw'?+i.value:i.value);LS('rdrc',c);RDR.pg=40;RDR.open='';rdrPaint()});
+ e.querySelectorAll('[data-r]').forEach(i=>i.onchange=()=>{const c=Object.assign({},rdrS()),s=new Set(c.roles);if(i.checked)s.add(i.dataset.r);else s.delete(i.dataset.r);c.roles=[...s];LS('rdrc',c);RDR.pg=40;rdrPaint();rdrGo(false)})}
+function rdrSigs(O,lim){const s={};['soon','cin','tv'].forEach(k=>O[k].forEach(x=>{if(!x.sig)return;if(lim&&(x.tba||rdrDiff(x.date)>lim))return;s[x.sig]=x.sv||''}));return s}
+function rdrSeen(){try{if(!RDOUT)return;LS('rdrs',{v:2,t:Date.now(),k:rdrSigs(RDOUT)});const e=$('#rdd');if(e)e.hidden=true}catch(e){}}
+async function rdrDot(){try{const e=$('#rdd'),q=$('#rdn');if(!e&&!q)return;const s=LS('rdrs');if(!s||!s.k||s.v!==2){if(e)e.hidden=true;return}const C=await rdrLoad();if(!C.t){if(e)e.hidden=true;return}const n=rdrSigs(rdrBuild(C,rdrRegion(),Object.assign(rdrS(),{sh:0})),60),c=Object.keys(n).filter(k=>!(k in s.k)||s.k[k]!==n[k]).length;if(e)e.hidden=!c;if(q)q.textContent=c?' · '+c+' new':''}catch(x){}}
 function rdrPaint(){const el=$('#rdl'),hd=$('#rdh');if(!el||!hd)return;const C=RDC;
  if(!C||!C.P){hd.innerHTML='';el.innerHTML='<div class="empty">Could not load the radar yet.<br><span class="mu" style="font-size:13px">Check your TMDB key and connection, then tap Refresh.</span></div>';rdrStat();return}
- const rg=rdrRegion(),O=rdrBuild(C,rg),F=PF();RDOUT=O;if(!F[RDR.pe])RDR.pe='';
- const cnt=k=>RDR.pe?O[k].filter(x=>x.pe.some(p=>p.i===RDR.pe)).length:O[k].length,tabs=[['soon','Coming soon'],['cin','In cinemas'],['tv','On TV now']];
- hd.innerHTML=`<div class="bar rdbar">${tabs.map(([k,l])=>`<button type="button" class="rdc${RDR.tab===k?' on':''}" data-rt="${k}">${l} <b>${cnt(k)}</b></button>`).join('')}</div><div class="bar rdbar"><button type="button" class="rdpc${RDR.pe?'':' on'}" data-rp=""><i class="rdf" style="background:#232326">·</i>All</button>${Object.keys(F).map(i=>`<button type="button" class="rdpc${RDR.pe===i?' on':''}" data-rp="${esc(i)}">${rdrFace(F,i)}${esc(F[i].n)}</button>`).join('')}</div>`;
+ const rg=rdrRegion(),S=rdrS(),F=PF();RDOUT=rdrBuild(C,rg,S);rdrCtx();if(!F[RDR.pe])RDR.pe='';
+ const tabs=[['soon','Coming soon'],['cin','In cinemas'],['tv','On TV now']];if(!tabs.some(t=>t[0]===RDR.tab))RDR.tab='soon';
+ if(!RDR.ch&&!rdrSel(RDR.tab).length){const f=tabs.find(t=>rdrSel(t[0]).length);if(f)RDR.tab=f[0]}
+ const base=rdrSel(RDR.tab,1),pc=id=>base.filter(x=>x.pe.some(p=>p.i===id)).length;
+ hd.innerHTML=`<div class="bar rdbar">${tabs.map(([k,l])=>`<button type="button" class="rdc${RDR.tab===k?' on':''}" data-rt="${k}">${l} <b>${rdrSel(k).length}</b></button>`).join('')}</div>${RDR.tab==='soon'?`<div class="bar rdbar">${[['','All'],['w','This week'],['m','This month'],['l','Later'],['t','TBA']].map(([k,l])=>`<button type="button" class="rdhz${RDR.hz===k?' on':''}" data-rh="${k}">${l}</button>`).join('')}</div>`:''}<div class="bar rdbar"><button type="button" class="rdpc${RDR.pe?'':' on'}" data-rp=""><i class="rdf" style="background:#232326">·</i>All <b>${base.length}</b></button>${Object.keys(F).map(i=>{const n=pc(i);return `<button type="button" class="rdpc${RDR.pe===i?' on':''}${n?'':' z'}" data-rp="${esc(i)}">${rdrFace(F,i)}${esc(F[i].n)} <b>${n}</b></button>`}).join('')}<a class="rdpc" href="#/people">Manage</a></div><input class="rdq" id="rdq" type="search" placeholder="Search titles or people" value="${esc(RDR.q)}" autocomplete="off">`;
  const gl=$('#rdgl');if(gl)gl.style.background='radial-gradient(ellipse at 50% 0%,hsla('+({soon:40,cin:350,tv:210}[RDR.tab])+',70%,40%,.13),transparent 62%)';
- hd.querySelectorAll('[data-rt]').forEach(b=>b.onclick=()=>{RDR.tab=b.dataset.rt;RDR.open='';rdrPaint()});
- hd.querySelectorAll('[data-rp]').forEach(b=>b.onclick=()=>{RDR.pe=b.dataset.rp;RDR.open='';rdrPaint()});
- rdrList();rdrStat();rdrSeen()}
+ hd.querySelectorAll('[data-rt]').forEach(b=>b.onclick=()=>{RDR.tab=b.dataset.rt;RDR.ch=1;LS('rdrt',RDR.tab);RDR.open='';RDR.pg=40;rdrPaint()});
+ hd.querySelectorAll('[data-rp]').forEach(b=>b.onclick=()=>{RDR.pe=b.dataset.rp;RDR.open='';RDR.pg=40;rdrPaint()});
+ hd.querySelectorAll('[data-rh]').forEach(b=>b.onclick=()=>{RDR.hz=b.dataset.rh;RDR.open='';RDR.pg=40;rdrPaint()});
+ $('#rdq').oninput=e=>{RDR.q=e.target.value;RDR.pg=40;rdrList()};
+ rdrList();rdrStat();rdrOpts();rdrSeen()}
 async function rdrGo(force){const live=()=>!!$('#rdl')&&location.hash.indexOf('/radar')>-1;if(rdrBusy)return;
+ if(!navigator.onLine){RDC=await rdrLoad();if(live()){if(RDC.t)rdrPaint();rdrStat()}return}
  const p=rdrRefresh(force,t=>{const e=$('#rdm');if(e&&live())e.innerHTML='<span>'+esc(t)+'</span>'});rdrStat('Checking…');const ok=await p;
- RDC=await trkIdb('rdr');if(!live())return;rdrPaint();if(!ok)rdrStat('Some lookups failed, showing what loaded.')}
+ RDC=await rdrLoad();if(ok)LS('rdrf',0);else LS('rdrf',Date.now());if(!live())return;rdrPaint();if(!ok)rdrStat(RDEK?'TMDB rejected your key. Check it in Settings.':'Some lookups failed, showing what loaded.')}
 async function radar(){
- RDPREV=(LS('rdrs')||{}).k||null;shell('Celebrity radar','<div class="rdroot"><div class="rdgl" id="rdgl"></div><div id="rdm" class="rdm"></div><div id="rdh"></div><div id="rdl"></div></div>');
+ const s=LS('rdrs');RDPREV=s&&s.v===2?s.k:null;RDR.ch=0;RDR.pg=40;RDR.q='';RDR.pe='';RDR.hz='';RDR.open='';
+ shell('Celebrity radar','<div class="rdroot"><div class="rdgl" id="rdgl"></div><div id="rdm" class="rdm"></div><div id="rdo"></div><div id="rdh"></div><div id="rdl"></div></div>');
  const F=PF(),ids=Object.keys(F),live=()=>!!$('#rdl')&&location.hash.indexOf('/radar')>-1;
- if(!ids.length){$('#rdl').innerHTML='<div class="empty">No favourite celebrities yet.<br><span class="mu" style="font-size:13px">Tap the heart on a celebrity’s page, then come back here.</span></div>';return}
+ if(!ids.length){$('#rdl').innerHTML='<div class="empty">No favourite celebrities yet.<br><span class="mu" style="font-size:13px">Tap the heart on a celebrity’s page, then come back here.</span><br><a class="chip" href="#/people" style="display:inline-block;margin-top:12px">Manage favourites</a></div>';return}
  if(typeof demo!=='undefined'&&demo||!D.tm){$('#rdl').innerHTML='<div class="empty">Celebrity radar needs your TMDB key. Add it in Settings.</div>';return}
  RDO=(await trkIdb('rdro'))||{};
- for(let i=0;i<120&&rdrBusy;i++){if(!live())return;await new Promise(r=>setTimeout(r,500))}
- RDC=await trkIdb('rdr');if(!live())return;
- if(RDC)rdrPaint();else{$('#rdl').innerHTML='<div class="empty">Loading your favourites…</div>'}
- const c=RDC;if(!c||!c.t||Date.now()-c.t>432e5||c.mo||ids.some(i=>!(c.P||{})[i]))await rdrGo(false);else rdrStat()}
-async function rdrBoot(){try{if(typeof demo!=='undefined'&&demo||!D.tm||!LS('rdrs')||!Object.keys(PF()).length||rdrBusy)return;const C=await trkIdb('rdr');if(!C||!C.t||Date.now()-C.t>432e5||C.mo)await rdrRefresh(false);else rdrDot()}catch(e){}}
+ for(let i=0;i<120&&rdrBusy;i++){if(!live())return;await rdrWait(500)}
+ RDC=await rdrLoad();if(!live())return;
+ if(RDC.t)rdrPaint();else $('#rdl').innerHTML='<div class="empty">Loading your favourites…</div>';
+ const c=RDC,cool=Date.now()-(LS('rdrf')||0)>6e5;
+ if(!c.t||(cool&&(Date.now()-c.t>432e5||c.mo||ids.some(i=>!c.P[i]))))await rdrGo(false);else rdrStat()}
+async function rdrBoot(){try{if(typeof demo!=='undefined'&&demo||!D.tm||!LS('rdrs')||!Object.keys(PF()).length||rdrBusy)return;const C=await rdrLoad();if(!C.t||Date.now()-C.t>432e5||C.mo)await rdrRefresh(false);else rdrDot()}catch(e){}}
 setTimeout(rdrBoot,9000);
+// refresh when the app comes back to the foreground; pull down at the top of the radar to refresh
+let rdrVT=0;document.addEventListener('visibilitychange',()=>{if(document.hidden||Date.now()-rdrVT<6e5)return;rdrVT=Date.now();if(location.hash.indexOf('/radar')>-1&&$('#rdl'))rdrGo(false);else rdrBoot()});
+(function(){let y0=0,on=0;document.addEventListener('touchstart',e=>{on=location.hash.indexOf('/radar')>-1&&scrollY<=0&&!rdrBusy&&e.touches.length===1?1:0;y0=on?e.touches[0].clientY:0},{passive:true});
+ document.addEventListener('touchmove',e=>{if(!on)return;const d=e.touches[0].clientY-y0,m=$('#rdm');if(m&&m.firstElementChild&&d>20)m.firstElementChild.textContent=d>80?'Release to refresh':'Pull to refresh'},{passive:true});
+ document.addEventListener('touchend',e=>{if(!on)return;on=0;const d=((e.changedTouches||[])[0]||{}).clientY-y0;if(d>80)rdrGo(true);else rdrStat()},{passive:true})})();
 // ================= movie / show preview page (#/film/movie|tv/ID) for titles that are not in the Vault =================
 function flPack(m,j){const tv=m==='tv',cr=j.credits||{},ex=j.external_ids||{},vd=((j.videos||{}).results||[]).filter(v=>v.site==='YouTube'&&v.key),tr=['Trailer','Teaser'].map(k=>vd.filter(v=>v.type===k).sort((a,b)=>(b.official?1:0)-(a.official?1:0))[0]).find(Boolean),dt=(tv?j.first_air_date:j.release_date)||'';let cert='';
  if(tv){const u=((j.content_ratings||{}).results||[]).find(x=>x.iso_3166_1==='US');cert=u?u.rating:''}else{const u=((j.release_dates||{}).results||[]).find(x=>x.iso_3166_1==='US');cert=u?((u.release_dates||[]).map(x=>x.certification).find(Boolean)||''):''}
@@ -1386,7 +1454,7 @@ const ppAge=(b,d)=>{if(!b)return'';const a=new Date(b+'T00:00:00'),z=d?new Date(
 const ppDate=s=>{if(!s)return'';const d=new Date(s+'T00:00:00');return isNaN(d)?'':d.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})};
 function ppPack(j){const cc=j.combined_credits||{},ex=j.external_ids||{},seen=new Set(),cr=[];
  const add=(x,d,jb)=>{if(!x||!x.id||!(x.title||x.name))return;const m=x.media_type==='tv'?'tv':'movie',k=m+x.id+'|'+d;if(seen.has(k))return;seen.add(k);const dt=x.release_date||x.first_air_date||'';
-  cr.push({i:x.id,m,t:x.title||x.name,y:+dt.slice(0,4)||0,dt,p:x.poster_path||'',c:d==='Acting'||d==='Self'?String(x.character||'').replace(/\s*\(uncredited\)/i,'').trim():jb||'',e:x.episode_count||0,v:x.vote_average||0,n:x.vote_count||0,d})};
+  cr.push({i:x.id,m,t:x.title||x.name,y:+dt.slice(0,4)||0,dt,p:x.poster_path||'',c:d==='Acting'||d==='Self'?String(x.character||'').replace(/\s*\(uncredited\)/i,'').trim():jb||'',e:x.episode_count||0,v:x.vote_average||0,n:x.vote_count||0,d,o:x.order==null?null:x.order,u:/\(uncredited\)/i.test(String(x.character||''))?1:0})};
  (cc.cast||[]).forEach(x=>{const ch=String(x.character||''),self=/\b(self|himself|herself|themselves)\b/i.test(ch)||(x.genre_ids||[]).some(g=>g===10767||g===10763);add(x,self?'Self':'Acting')});
  (cc.crew||[]).forEach(x=>{const jb=String(x.job||''),d=jb==='Creator'?'Creating':jb==='Director'?'Directing':x.department==='Writing'?'Writing':/producer/i.test(jb)?'Producing':'';if(d)add(x,d,jb)});
  return{t:Date.now(),id:j.id,n:j.name||'',b:j.biography||'',bd:j.birthday||'',dd:j.deathday||'',pl:j.place_of_birth||'',pr:j.profile_path||'',dp:j.known_for_department||'',im:ex.imdb_id||'',ig:ex.instagram_id||'',tw:ex.twitter_id||'',cr}}
