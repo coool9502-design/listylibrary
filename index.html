@@ -418,7 +418,7 @@ async function castLoad(id,t){const el=$('#zcast');if(!el||(typeof demo!=='undef
  if(!e||!e.l.length){el.innerHTML='';return}
  const tot=tv?(+t.ep||0):0,ini=n=>n.split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0]).join('').toUpperCase();
  el.innerHTML=`<div class="sc2"><div class="dhd zch"><h3>Cast</h3><i class="zcl"></i></div><div class="zcs">${e.l.map((p,i)=>`<a class="zcp" style="--i:${i}" href="#/person/${p.i}">${PF()[p.i]?`<span class="zcv">${HRT}</span>`:''}<span class="zcf"><b>${esc(ini(p.n))}</b>${p.p?`<img loading="lazy" alt="" src="https://image.tmdb.org/t/p/w185${esc(p.p)}" onerror="this.remove()">`:''}</span><span class="zcn">${esc(p.n)}</span>${p.c?`<span class="zcc">${esc(p.c)}${p.x?` +${p.x}`:''}</span>`:''}${tv&&p.e?`<span class="zcx">${p.e>=1&&tot>=p.e?p.e+' of '+tot:p.e} ${p.e===1&&!(tot>=p.e)?'episode':'episodes'}</span>`:''}</a>`).join('')}</div></div>`}
-const APP_V='2.7.1 · 30 Nov 2026';
+const APP_V='2.8.0 · 30 Nov 2026';
 function settings(){const s=LS('cfg')||{},pf=LS('pref')||{},eyeS='<svg viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',
  kr=(id,v,pw,test,ac)=>`<div class="zkr"><input id="${id}" ${pw?'type="password"':''} value="${esc(v||'')}" autocomplete="${ac||'off'}" autocapitalize="none">${pw?`<button type="button" class="zbt eye" data-eye="${id}" aria-label="Show">${eyeS}</button>`:''}${test?`<button type="button" class="zbt" data-test="${test}">Test</button>`:''}</div>${test?`<div class="zres" id="zr-${test}"></div>`:''}`;
  app.innerHTML=`<header><button class="ib" id="b">${ic('back')}</button><h1>Settings</h1></header><main><div class="zset"><div class="zscard"><h3>App</h3><div class="zssd">Vault ${APP_V}</div><div class="zsb one"><button class="btn g" id="upd">Update app now</button></div><div class="msg" id="updm">Reloads the newest version. Your lists, keys and edits stay.</div></div>
@@ -429,7 +429,7 @@ function settings(){const s=LS('cfg')||{},pf=LS('pref')||{},eyeS='<svg viewBox="
 <div class="zscard"><h3>Title page style</h3><div class="zssd">How the page of a title in your lists looks.</div><div class="bar" style="padding:6px 0 0;flex-wrap:wrap"><button class="chip${dth()?'':' on'}" data-dth="classic">Classic</button><button class="chip${dth()?' on':''}" data-dth="spot">Spotlight</button></div><div class="msg">Spotlight: sharp, darker backdrop, rounded poster with the creator beside it, rating and links at the bottom.</div></div>
 <div class="zsg">Keys and connections</div>
 <details class="zscard zsk" ${s.pw?'':'open'}><summary><h3>Library source</h3><span class="zsok">${s.pw?'set up ✓':''}</span></summary><div class="zssd">Where the laptop script uploads your library.</div><div class="f"><label>Snapshot file (leave empty to use snapshot.enc in this repo)</label><input id="u" value="${esc(s.url||'')}" placeholder="snapshot.enc"><label>Passphrase (the one set in the laptop script)</label>${kr('pw',s.pw,1)}</div></details>
-<details class="zscard zsk" ${s.repo&&s.tok?'':'open'}><summary><h3>GitHub</h3><span class="zsok">${s.repo&&s.tok?'set up ✓':''}</span></summary><div class="zssd">Used to send your phone edits (lists, favorites, watched) back to the laptop.</div><div class="f"><label>Repo for phone edits (owner/name)</label><input id="rp" value="${esc(s.repo||'')}" placeholder="${esc(repoOf({})||'owner/repo')}"><label>Token (this repo only, Contents: read and write)</label>${kr('tk',s.tok,1,'gh')}</div></details>
+<details class="zscard zsk" ${(viaOf(s)==='cf'?cfOK(s):s.repo&&s.tok)?'':'open'}><summary><h3>GitHub</h3><span class="zsok">${(viaOf(s)==='cf'?cfOK(s):s.repo&&s.tok)?'set up ✓':''}</span></summary><div class="zssd">Used to send your phone edits (lists, favorites, watched) back to the laptop, and to load the library.</div><div class="f"><label>Sync via</label><select id="via"><option value="github" ${viaOf(s)==='github'?'selected':''}>GitHub (as before)</option><option value="both" ${viaOf(s)==='both'?'selected':''}>Both: GitHub plus a Cloudflare copy</option><option value="cf" ${viaOf(s)==='cf'?'selected':''}>Cloudflare only</option></select><div class="msg">Cloudflare uses the Worker URL and secret from Cloud backup below, and the laptop script must use the same setting. With Both, GitHub stays the main copy; if it cannot be reached the library loads from the Worker.</div><label>Repo for phone edits (owner/name)</label><input id="rp" value="${esc(s.repo||'')}" placeholder="${esc(repoOf({})||'owner/repo')}"><label>Token (this repo only, Contents: read and write)</label>${kr('tk',s.tok,1,'gh')}</div></details>
 <details class="zscard zsk" ${s.tmk&&s.omk?'':'open'}><summary><h3>Lookup keys</h3><span class="zsok">${(s.tmk?'TMDB ✓':'')+(s.tmk&&s.omk?' · ':'')+(s.omk?'OMDb ✓':'')}</span></summary><div class="zssd">Optional. Only used to fill in what the laptop snapshot is missing.</div><div class="f"><label>TMDB key</label>${kr('tmk',s.tmk,1,'tm')}<label>OMDb key</label>${kr('omk',s.omk,1,'om')}</div></details>
 <div class="zscard"><h3>Sync</h3><div class="zssd">Saves the boxes above and fetches your library again.</div><div class="f"><label class="bk"><input type="checkbox" id="aso" ${pf.as===0?'':'checked'}> Sync when the app opens</label><label>Minimum time between automatic syncs</label><select id="asg">${[[0,'Every time'],[5,'5 minutes'],[15,'15 minutes'],[60,'1 hour'],[360,'6 hours']].map(x=>`<option value="${x[0]}" ${(pf.gap||0)===x[0]?'selected':''}>${x[1]}</option>`).join('')}</select></div><div class="zsb one"><button class="btn" id="sv">Save and sync</button></div><div class="msg" id="st">${demo?'Demo data':'Last synced '+esc(ago(D.updated))}</div><div class="msg">${esc(pendMsg())}</div><div class="msg">${esc(omMsg())}</div></div>
 <div class="zsg">Backup</div>
@@ -439,7 +439,7 @@ function settings(){const s=LS('cfg')||{},pf=LS('pref')||{},eyeS='<svg viewBox="
 <div class="zsave" id="zsv" hidden><span>Unsaved changes</span><button class="btn g" id="zdc">Discard</button><button class="btn" id="zss">Save and sync</button></div></div></main>`;
  $('#b').onclick=()=>history.length>1?history.back():location.hash='#/';
  bkUI();trkPanel();healthPanel();storagePanel();
- const TR=['u','pw','rp','tk','tci','tcs','tmk','omk','aso','asg'],val=e=>e.type==='checkbox'?e.checked:e.value,init={};
+ const TR=['u','pw','rp','tk','via','tci','tcs','tmk','omk','aso','asg'],val=e=>e.type==='checkbox'?e.checked:e.value,init={};
  const snapI=ids=>(ids||TR).forEach(i=>{const e=$('#'+i);if(e)init[i]=val(e)});snapI();
  const dirt=()=>{let any=0;document.querySelectorAll('.zscard').forEach(c=>{const d=TR.some(i=>{const e=c.querySelector('#'+i);return e&&val(e)!==init[i]});c.classList.toggle('dirty',d);if(d)any=1});const b=$('#zsv');if(b)b.hidden=!any};
  $('.zset').addEventListener('input',dirt);$('.zset').addEventListener('change',dirt);
@@ -462,7 +462,7 @@ function settings(){const s=LS('cfg')||{},pf=LS('pref')||{},eyeS='<svg viewBox="
  $('#dtk').onclick=()=>{if(!confirm('Clear all Trakt data on this phone (login, watched cache, overlay, your ratings)? You can connect again afterwards.'))return;['trk','tov','tlast','myr'].forEach(k=>localStorage.removeItem(k));MYR=null;trkIdb('c',null);TW=null;if(S)D=mk(S);toast('Trakt data cleared.');settings()};
  document.querySelectorAll('[data-dth]').forEach(b=>b.onclick=()=>{LS('dth',b.dataset.dth);document.querySelectorAll('[data-dth]').forEach(x=>x.classList.toggle('on',x===b));toast({spot:'Spotlight title pages.'}[b.dataset.dth]||'Classic title pages.')});
  $('#dst').onclick=()=>{if(!confirm('Reset all settings (snapshot link, passphrase, GitHub, Trakt app, TMDB and OMDb keys, sync options)? Lists and favorites stay, but you must enter the passphrase again.'))return;localStorage.removeItem('cfg');localStorage.removeItem('pref');if(S)D=mk(S);toast('Settings reset.');settings()};
- $('#sv').onclick=async()=>{LS('cfg',Object.assign(LS('cfg')||{},{url:$('#u').value.trim(),pw:$('#pw').value,repo:$('#rp').value.trim(),tok:$('#tk').value.trim(),tci:$('#tci').value.trim(),tcs:$('#tcs').value.trim(),tmk:$('#tmk').value.trim(),omk:$('#omk').value.trim()}));LS('pref',{as:$('#aso').checked?1:0,gap:+$('#asg').value||0});snapI();dirt();if(S)D=mk(S);enrKick(800);$('#st').textContent='Syncing…';const r=await sync();$('#st').textContent=r===true?'Synced':r;flush(true)};
+ $('#sv').onclick=async()=>{LS('cfg',Object.assign(LS('cfg')||{},{url:$('#u').value.trim(),pw:$('#pw').value,repo:$('#rp').value.trim(),tok:$('#tk').value.trim(),via:$('#via').value,tci:$('#tci').value.trim(),tcs:$('#tcs').value.trim(),tmk:$('#tmk').value.trim(),omk:$('#omk').value.trim()}));LS('pref',{as:$('#aso').checked?1:0,gap:+$('#asg').value||0});snapI();dirt();if(S)D=mk(S);enrKick(800);$('#st').textContent='Syncing…';const r=await sync();$('#st').textContent=r===true?'Synced':r;flush(true)};
  const tsv=()=>{LS('cfg',Object.assign(LS('cfg')||{},{tci:$('#tci').value.trim(),tcs:$('#tcs').value.trim(),tmk:$('#tmk').value.trim(),omk:$('#omk').value.trim()}));snapI(['tci','tcs','tmk','omk']);dirt()};
  $('#tc').onclick=()=>{if(trkOK()){localStorage.removeItem('trk');localStorage.removeItem('tov');localStorage.removeItem('tlast');trkIdb('c',null);TW=null;if(S)D=mk(S);settings();return}tsv();trkConnect(()=>settings())};
  $('#tr').onclick=async()=>{tsv();$('#tm').textContent='Refreshing…';await trkRefresh(false);$('#tm').textContent=trkMsg();trkPanel()};
@@ -559,11 +559,16 @@ const ub=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 async function unseal(j,pw){const km=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:ub(j.s),iterations:j.it||200000,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,['decrypt']);let raw=new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:ub(j.i)},key,ub(j.d)));if(j.c)raw=new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());return JSON.parse(new TextDecoder().decode(raw))}
 const cfgOK=()=>{const s=LS('cfg')||{};return !!(s.url||s.pw)};
 const asOK=()=>{const p=LS('pref')||{};return p.as===0?false:Date.now()-(LS('lsync')||0)>=(p.gap||0)*6e4};
-async function sync(){const s=LS('cfg');if(!s||!(s.url||s.pw))return'Enter the passphrase first.';LS('lsync',Date.now());try{const u=url({url:s.url||'snapshot.enc',key:s.key});const r=await fetch(u+(/alt=media/.test(u)?'':(u.includes('?')?'&':'?')+'_='+Date.now()),{cache:'no-store'});if(r.status===404)return'No snapshot uploaded yet. Run Phone sync on the laptop first.';if(!r.ok)return'Could not load the file (HTTP '+r.status+').';let j=await r.json();if(j.d&&j.s&&j.i){if(!s.pw)return'This snapshot is encrypted. Enter the passphrase.';try{j=await unseal(j,s.pw)}catch(e){return'Wrong passphrase, or the file is damaged.'}}if(!j.lists||!j.titles)return'This file is not a Vault snapshot.';LS('snap',j);S=j;const A=new Set(j.ack||[]);LS('ops',(LS('ops')||[]).filter(o=>!A.has(o.id)));await lsPull();favMig();D=mk(S);demo=false;flush();lsFlush();enrKick(800);if(typeof trkOK==='function'&&trkOK())trkSoon();return true}catch(e){return'Could not reach the link. Check it is shared publicly.'}}
+async function sync(){const s=LS('cfg');if(!s||!(s.url||s.pw))return'Enter the passphrase first.';LS('lsync',Date.now());try{const u=url({url:s.url||'snapshot.enc',key:s.key});const r=await snapGet(u,s);if(r.status===404)return'No snapshot uploaded yet. Run Phone sync on the laptop first.';if(!r.ok)return'Could not load the file (HTTP '+r.status+').';let j=await r.json();if(j.d&&j.s&&j.i){if(!s.pw)return'This snapshot is encrypted. Enter the passphrase.';try{j=await unseal(j,s.pw)}catch(e){return'Wrong passphrase, or the file is damaged.'}}if(!j.lists||!j.titles)return'This file is not a Vault snapshot.';LS('snap',j);S=j;const A=new Set(j.ack||[]);LS('ops',(LS('ops')||[]).filter(o=>!A.has(o.id)));await lsPull();favMig();D=mk(S);demo=false;flush();lsFlush();enrKick(800);if(typeof trkOK==='function'&&trkOK())trkSoon();return true}catch(e){return'Could not reach the link. Check it is shared publicly.'}}
 // ---- phone edits: add / remove a title from a list (saved as phone-edits.enc in the GitHub repo, applied by the laptop on its next Resync) ----
 const ELIG=/^(movie|tv):\d+$/,GN={28:'Action',12:'Adventure',16:'Animation',35:'Comedy',80:'Crime',99:'Documentary',18:'Drama',10751:'Family',14:'Fantasy',36:'History',27:'Horror',10402:'Music',9648:'Mystery',10749:'Romance',878:'Science Fiction',10770:'TV Movie',53:'Thriller',10752:'War',37:'Western',10759:'Action & Adventure',10762:'Kids',10763:'News',10764:'Reality',10765:'Sci-Fi & Fantasy',10766:'Soap',10767:'Talk',10768:'War & Politics'};
 function repoOf(c){if(c&&c.repo)return c.repo;const h=location.hostname;if(!/\.github\.io$/.test(h))return'';let g=location.pathname.split('/')[1]||'';if(!g||/\./.test(g))g=h;return h.split('.')[0]+'/'+g}
-const ghOK=()=>{const c=LS('cfg')||{};return !!(repoOf(c)&&c.tok&&c.pw)};
+// 2.8: sync can run through GitHub (default), the Cloudflare Worker, or both. 'both' = GitHub is the main copy, the Worker is kept equal and read too.
+const viaOf=c=>{c=c||LS('cfg')||{};return c.via==='cf'||c.via==='both'?c.via:'github'};
+const cfOK=c=>!!(String(c.cbu||'').trim()&&String(c.cbs||'').trim());
+const sx=c=>viaOf(c)==='cf'?'cf':'gh';
+const ghOK=()=>{const c=LS('cfg')||{},v=viaOf(c);return !!(c.pw&&(v==='cf'||(repoOf(c)&&c.tok))&&(v==='github'||cfOK(c)))};
+const refMsg=s=>viaOf()==='cf'?'The Worker refused ('+s+'). Check the Worker URL and secret under Cloud backup.':'GitHub refused ('+s+'). Check the repo name and that the token has Contents: read and write.';
 function tgp(v){const a=Array.isArray(v)?v:String(v||'').split(/[\s,]+/),o=[];a.forEach(w=>{w=String(w).replace(/^#+/,'').toLowerCase().replace(/[^\p{L}\p{N}_-]+/gu,'').slice(0,30);if(w&&!o.includes(w))o.push(w)});return o.slice(0,12)}
 function applyOp(d,op){
  if(op.o==='fav'){const f=d.fav||(d.fav={});if(op.on)f[op.key]=1;else delete f[op.key];return}
@@ -586,9 +591,32 @@ const pendMsg0=()=>{const P=LS('ops')||[],u=P.filter(o=>!o.up).length;return P.l
 let tt=0;function toast(m,undo){let e=$('#ts');if(!e){e=document.createElement('div');e.id='ts';e.className='ts';document.body.appendChild(e)}e.innerHTML=`<span>${esc(m)}</span>${undo?'<button>Undo</button>':''}`;e.classList.add('on');if(undo)e.querySelector('button').onclick=()=>{e.classList.remove('on');undo()};clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),undo?6000:4000)}
 const b64=u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode.apply(null,u.subarray(i,i+32768));return btoa(s)};
 async function seal(o,pw){let raw=new TextEncoder().encode(JSON.stringify(o)),c=0;if(typeof CompressionStream==='function'){raw=new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer());c=1}const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12)),km=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']),key=await crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:200000,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,['encrypt']);const ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},key,raw));return JSON.stringify({v:1,c,it:200000,s:b64(salt),i:b64(iv),d:b64(ct)})}
-const gh=(m,b,c)=>fetch('https://api.github.com/repos/'+repoOf(c)+'/contents/phone-edits.enc',{method:m,cache:'no-store',headers:Object.assign({Authorization:'Bearer '+c.tok,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'},b?{'Content-Type':'application/json'}:{}),body:b?JSON.stringify(b):undefined});
+const gh=(m,b,c,src)=>src==='cf'?cfr('edits',m,b,c):fetch('https://api.github.com/repos/'+repoOf(c)+'/contents/phone-edits.enc',{method:m,cache:'no-store',headers:Object.assign({Authorization:'Bearer '+c.tok,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'},b?{'Content-Type':'application/json'}:{}),body:b?JSON.stringify(b):undefined});
+// ---- 2.8: the Worker answers in the same shape as the GitHub contents API ({status, json()->{sha,content}}); sha = the Worker's revision number, so the merge-and-retry code below is unchanged ----
+async function cfr(name,m,b,c){const u=String(c.cbu||'').trim().replace(/\/+$/,''),h={Authorization:'Bearer '+String(c.cbs||'').trim()};
+ if(m==='GET'){const r=await fetch(u+'/data/'+name,{cache:'no-store',headers:h});if(r.status!==200)return r;const t=await r.text(),rev=r.headers.get('X-Rev')||'1';return{status:200,json:async()=>({sha:rev,content:b64(new TextEncoder().encode(t))})}}
+ const txt=new TextDecoder().decode(ub(String(b.content||''))),base=/^\d{1,9}$/.test(String(b.sha||''))?String(b.sha):'0';
+ const put=()=>fetch(u+'/data/'+name,{method:'PUT',headers:Object.assign({'Content-Type':'application/json','If-Match':base},h),body:txt});
+ let r=await put();if(r.status===429){await new Promise(z=>setTimeout(z,2200));r=await put()}
+ if(r.status!==200)return r;let rev='';try{rev=String((await r.json()).rev)}catch(e){}return{status:200,json:async()=>({content:{sha:rev}})}}
+async function snapGet(u,s){const gp=()=>fetch(u+(/alt=media/.test(u)?'':(u.includes('?')?'&':'?')+'_='+Date.now()),{cache:'no-store'}),
+  cf=()=>fetch(String(s.cbu||'').trim().replace(/\/+$/,'')+'/data/snapshot',{cache:'no-store',headers:{Authorization:'Bearer '+String(s.cbs||'').trim()}}),v=viaOf(s);
+ if(v==='cf'&&cfOK(s))return cf();
+ if(v==='both'&&cfOK(s)){let pr=null;try{pr=await gp()}catch(e){}if(pr&&pr.ok)return pr;try{const r=await cf();if(r.ok)return r}catch(e){}if(pr)return pr}
+ return gp()}
+async function cfLists(c){try{const g=await ghx('lists.enc','GET',0,c,'cf');if(g.status!==200)return null;const j=await g.json(),R=await unseal(JSON.parse(atob(String(j.content).replace(/\s/g,''))),c.pw);return R&&typeof R.L==='object'&&R.L?R:null}catch(e){return null}}
+// 'both': after the main copy is written, bring the Worker copy up to date (best effort, never blocks or fails the main upload)
+async function lsMir(M,c){if(viaOf(c)!=='both')return;try{for(let a=0;a<3;a++){const g=await ghx('lists.enc','GET',0,c,'cf');let sha,R2={v:1,L:{}};
+  if(g.status===200){const j=await g.json();sha=j.sha;try{R2=await unseal(JSON.parse(atob(String(j.content).replace(/\s/g,''))),c.pw)}catch(e){return}if(!R2||typeof R2.L!=='object'||!R2.L)return}else if(g.status!==404)return;
+  const N=lsAbsorb(JSON.parse(JSON.stringify(R2)),M);if(g.status===200&&JSON.stringify(N)===JSON.stringify(R2))return;
+  const p=await ghx('lists.enc','PUT',{message:'Phone lists',content:b64(new TextEncoder().encode(await seal(N,c.pw))),sha},c,'cf');if(p.status!==409&&p.status!==422)return}}catch(e){}}
+async function edMir(c){if(viaOf(c)!=='both')return;try{for(let a=0;a<2;a++){const g=await gh('GET',0,c,'cf');let sha,ex=[];
+  if(g.status===200){const j=await g.json();sha=j.sha;try{ex=(await unseal(JSON.parse(atob(String(j.content).replace(/\s/g,''))),c.pw)).ops||[]}catch(e){ex=[]}}else if(g.status!==404)return;
+  const ack=new Set((S&&S.ack)||[]),mine=(LS('ops')||[]).filter(o=>!ack.has(o.id)),ids=new Set(mine.map(o=>o.id)),merged=ex.filter(o=>o&&o.id&&!ack.has(o.id)&&!ids.has(o.id)).concat(mine.map(o=>{const x=Object.assign({},o);delete x.up;return x}));
+  const body={message:'Phone edits',content:b64(new TextEncoder().encode(await seal({ops:merged},c.pw)))};if(sha)body.sha=sha;
+  const p=await gh('PUT',body,c,'cf');if(p.status!==409&&p.status!==422)return}}catch(e){}}
 // ---- 1.51: lists live in one shared file (lists.enc) that the laptop and this phone both read and write; the newest change per list name / tags / delete / title wins. Used once the laptop has created the file; before that the old phone-edits path below stays in use. ----
-function ghx(f,m,b,c){return fetch('https://api.github.com/repos/'+repoOf(c)+'/contents/'+f,{method:m,cache:'no-store',headers:Object.assign({Authorization:'Bearer '+c.tok,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'},b?{'Content-Type':'application/json'}:{}),body:b?JSON.stringify(b):undefined})}
+function ghx(f,m,b,c,src){if(src==='cf')return cfr(f.replace(/\.enc$/,''),m,b,c);return fetch('https://api.github.com/repos/'+repoOf(c)+'/contents/'+f,{method:m,cache:'no-store',headers:Object.assign({Authorization:'Bearer '+c.tok,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'},b?{'Content-Type':'application/json'}:{}),body:b?JSON.stringify(b):undefined})}
 function lsAbsorb(M,D){const ML=M.L||(M.L={});
  for(const id of Object.keys(D.L||{})){const d=D.L[id],m=ML[id]||(ML[id]={});
   if(d.n!==undefined&&(m.n===undefined||(d.nt||0)>(m.nt||0))){m.n=d.n;m.nt=d.nt||0}
@@ -611,33 +639,33 @@ function lsApply(d,s){try{if(!LS('lsx'))return;const M=LS('lsd');if(!M||!M.L)ret
    if(ts>0){if(!l.items.includes(k)&&(d.titles[k]||(m.X&&m.X[k])))applyOp(d,{o:'add',list:id,key:k,item:m.X&&m.X[k]})}
    else if(l.items.includes(k))applyOp(d,{o:'del',list:id,key:k})}}}catch(x){}}
 async function lsPull(){if(!ghOK())return;const c=LS('cfg')||{};
- try{const g=await ghx('lists.enc','GET',0,c);if(g.status===404){LS('lsx',0);return}if(g.status!==200)return;
+ try{const g=await ghx('lists.enc','GET',0,c,sx(c));if(g.status===404){LS('lsx',0);return}if(g.status!==200)return;
   const j=await g.json(),R=await unseal(JSON.parse(atob(String(j.content).replace(/\s/g,''))),c.pw);if(!R||typeof R.L!=='object'||!R.L)return;
-  const M=JSON.parse(JSON.stringify(R)),P=LS('lsp');if(P&&P.L)lsAbsorb(M,P);LS('lsd',M);LS('lsx',1)}catch(e){}}
+  const M=JSON.parse(JSON.stringify(R)),P=LS('lsp');if(viaOf(c)==='both'){const R2=await cfLists(c);if(R2)lsAbsorb(M,R2)}if(P&&P.L)lsAbsorb(M,P);LS('lsd',M);LS('lsx',1)}catch(e){}}
 let lsb=0,lsw=0;
 function lsEdit(id,mk1){const t=Date.now(),d={L:{}};d.L[id]=mk1(t);const M=LS('lsd')||{v:1,L:{}},P=LS('lsp')||{v:1,L:{}};lsAbsorb(M,d);lsAbsorb(P,d);LS('lsd',M);LS('lsp',P);lsFlush(true)}
 async function lsFlush(notify){if(lsb){lsw=1;return}const c=LS('cfg')||{},P0=LS('lsp');if(!P0||!P0.L||!Object.keys(P0.L).length||!ghOK())return;lsb=1;lsw=0;let res='GitHub did not accept the upload.';
- try{for(let a=0;a<3;a++){const g=await ghx('lists.enc','GET',0,c);let sha,R;
+ try{for(let a=0;a<3;a++){const g=await ghx('lists.enc','GET',0,c,sx(c));let sha,R;
   if(g.status===200){const j=await g.json();sha=j.sha;try{R=await unseal(JSON.parse(atob(String(j.content).replace(/\s/g,''))),c.pw)}catch(e){res='Could not read the shared lists file (wrong passphrase?).';break}if(!R||typeof R.L!=='object'||!R.L){res='The shared lists file has an unexpected format.';break}}
-  else if(g.status===404){LS('lsx',0);res='The shared lists file is missing. Run Resync on the laptop.';break}
-  else{res='GitHub refused ('+g.status+'). Check the repo name and that the token has Contents: read and write.';break}
+  else if(g.status===404){LS('lsx',0);res=viaOf(c)==='cf'?'The shared lists file is not on the Worker yet. Run Resync on the laptop (Sync via Cloudflare or Both).':'The shared lists file is missing. Run Resync on the laptop.';break}
+  else{res=refMsg(g.status);break}
   const M=lsAbsorb(JSON.parse(JSON.stringify(R)),LS('lsp')||{L:{}}),done=()=>{LS('lsd',M);if(!lsw)LS('lsp',{v:1,L:{}})};
-  if(JSON.stringify(M)===JSON.stringify(R)){done();res=true;break}
-  const p=await ghx('lists.enc','PUT',{message:'Phone lists',content:b64(new TextEncoder().encode(await seal(M,c.pw))),sha},c);
-  if(p.status===200||p.status===201){done();res=true;break}
-  if(p.status!==409&&p.status!==422){res='GitHub refused ('+p.status+'). Check the repo name and that the token has Contents: read and write.';break}}
+  if(JSON.stringify(M)===JSON.stringify(R)){await lsMir(M,c);done();res=true;break}
+  const p=await ghx('lists.enc','PUT',{message:'Phone lists',content:b64(new TextEncoder().encode(await seal(M,c.pw))),sha},c,sx(c));
+  if(p.status===200||p.status===201){await lsMir(M,c);done();res=true;break}
+  if(p.status!==409&&p.status!==422){res=refMsg(p.status);break}}
  }catch(e){res='No connection. The edit is saved on this phone and uploads when you are back online.'}
  lsb=0;
  if(res===true){if(notify&&!$('#ts.on button'))toast('Sent. The laptop merges it on its next sync.');if(lsw){lsw=0;lsFlush(notify)}}else{lsw=0;if(notify)toast(res)}}
 let fl=0,fw=0;
 async function flush(notify){if(fl){fw=1;return}const c=LS('cfg')||{};if(!(LS('ops')||[]).some(o=>!o.up)||!ghOK())return;fl=1;let res='GitHub did not accept the upload.';
- try{for(let a=0;a<2;a++){const g=await gh('GET',0,c);let sha,ex=[];
-  if(g.status===200){const j=await g.json();sha=j.sha;try{ex=(await unseal(JSON.parse(atob(String(j.content).replace(/\s/g,''))),c.pw)).ops||[]}catch(e){ex=[]}}else if(g.status!==404){res='GitHub refused ('+g.status+'). Check the repo name and that the token has Contents: read and write.';break}
+ try{for(let a=0;a<2;a++){const g=await gh('GET',0,c,sx(c));let sha,ex=[];
+  if(g.status===200){const j=await g.json();sha=j.sha;try{ex=(await unseal(JSON.parse(atob(String(j.content).replace(/\s/g,''))),c.pw)).ops||[]}catch(e){ex=[]}}else if(g.status!==404){res=refMsg(g.status);break}
   const ack=new Set((S&&S.ack)||[]),mine=(LS('ops')||[]).filter(o=>!ack.has(o.id)),ids=new Set(mine.map(o=>o.id)),merged=ex.filter(o=>o&&o.id&&!ack.has(o.id)&&!ids.has(o.id)).concat(mine.map(o=>{const x=Object.assign({},o);delete x.up;return x}));
   const body={message:'Phone edits',content:b64(new TextEncoder().encode(await seal({ops:merged},c.pw)))};if(sha)body.sha=sha;
-  const p=await gh('PUT',body,c);
-  if(p.status===200||p.status===201){const n=LS('ops')||[];n.forEach(o=>{if(ids.has(o.id))o.up=1});LS('ops',n);res=true;break}
-  if(p.status!==409&&p.status!==422){res='GitHub refused ('+p.status+'). Check the repo name and that the token has Contents: read and write.';break}}
+  const p=await gh('PUT',body,c,sx(c));
+  if(p.status===200||p.status===201){const n=LS('ops')||[];n.forEach(o=>{if(ids.has(o.id))o.up=1});LS('ops',n);await edMir(c);res=true;break}
+  if(p.status!==409&&p.status!==422){res=refMsg(p.status);break}}
  }catch(e){res='No connection. The edit is saved on this phone and uploads when you are back online.'}
  fl=0;
  if(res===true){if(notify&&!$('#ts.on button'))toast('Sent. The laptop applies it on its next Resync.');if(fw){fw=0;flush(notify)}}else{fw=0;if(notify)toast(res)}}
@@ -645,7 +673,7 @@ function itemOf(k){const t=D.titles[k]||{};return{title:t.title||'',year:t.year|
 // ---- favourites shared with the laptop Library: a 'fav' edit rides the same phone-edits file; the laptop echoes the result in snapshot.fav ----
 function favTog(id){if(S&&S.fav!==undefined){const on=!FV()[id],op={id:Date.now().toString(36)+Math.random().toString(36).slice(2,8),o:'fav',key:id,on:on?1:0,t:Date.now()};applyOp(D,op);const P=(LS('ops')||[]).filter(o=>!(o.o==='fav'&&o.key===id&&!o.up));P.push(op);LS('ops',P);flush()}else{const f=LS('fav')||{};f[id]?delete f[id]:f[id]=1;LS('fav',f)}}
 function favMig(){if(!S||S.fav===undefined)return;const l=LS('fav')||{},ks=Object.keys(l).filter(k=>l[k]);if(!ks.length)return;const P=LS('ops')||[],A=new Set(S.ack||[]),pend=new Set(P.filter(o=>o.o==='fav'&&!A.has(o.id)).map(o=>o.key));ks.forEach(k=>{if(!S.fav[k]&&!pend.has(k))P.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,8),o:'fav',key:k,on:1,t:Date.now()})});LS('ops',P);LS('fav',{})}
-function doEdit(o,l,key,item){if(!ghOK()){toast('Add the GitHub repo and token in Settings first.');return false}
+function doEdit(o,l,key,item){if(!ghOK()){toast('Set up sync in Settings first (GitHub, or the Cloudflare Worker).');return false}
  if(o==='add'&&l.kind&&String(key).indexOf(l.kind==='tv'?'tv:':'movie:')!==0){toast(l.kind==='tv'?'Only TV shows can go in a TV list.':'Only movies can go in a movie list.');return false}
  if(!ELIG.test(key)){toast("This title has no TMDB id, so it can't be edited from the phone.");return false}
  const op={id:Date.now().toString(36)+Math.random().toString(36).slice(2,8),o,list:l.id,key,t:Date.now()};if(o==='add')op.item=item;
@@ -663,7 +691,7 @@ function openLists(id){const t=D.titles[id];if(!t)return;const ov=document.creat
 // ---- list-level edits: create / rename / delete a list, set its #tags (same phone-edits.enc path, applied by the laptop on Resync) ----
 const uuid=()=>crypto.randomUUID?crypto.randomUUID():'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>{const r=crypto.getRandomValues(new Uint8Array(1))[0]&15;return(c==='x'?r:(r&3|8)).toString(16)});
 const nameTaken=(n,id)=>(D.lists||[]).some(l=>l.id!==id&&l.name.toLowerCase()===n.toLowerCase());
-function doList(o,x){if(!ghOK()){toast('Add the GitHub repo and token in Settings first.');return false}
+function doList(o,x){if(!ghOK()){toast('Set up sync in Settings first (GitHub, or the Cloudflare Worker).');return false}
  const op=Object.assign({id:Date.now().toString(36)+Math.random().toString(36).slice(2,8),o,t:Date.now()},x);
  if(LS('lsx')&&(o==='newlist'||o==='rename'||o==='dellist'||o==='tags')){applyOp(D,op);lsEdit(x.list,t=>o==='newlist'?{n:x.name,nt:t,k:x.kind==='tv'?'tv':'movie',tg:tgp(x.tags),gt:t,c:t,ph:1,I:{}}:o==='rename'?{n:x.name,nt:t}:o==='tags'?{tg:tgp(x.tags),gt:t}:{d:t});return true}
  applyOp(D,op);const P=LS('ops')||[];P.push(op);LS('ops',P);flush(true);return true}
@@ -765,7 +793,7 @@ async function doTrakt(id,t,x){const del=x.mode==='del';
    if(t.kind==='tv'&&x.scope==='eps'&&!del&&x.eps&&x.eps.length){const l=x.eps[x.eps.length-1];if(!t.wu||l[0]>t.wu[0]||(l[0]===t.wu[0]&&l[1]>t.wu[1]))t.wu=l}
    const ov=LS('tov')||{m:{}};ov.m[id]={tk:t.tk||'',watched:!!t.watched,wat:t.wat||0,wu:t.wu||null,dr:t.dr?1:0,ts:Date.now()};LS('tov',ov);trkSoon();toast((del?'Removed from':'Marked on')+' Trakt.');return true}
   catch(e){if(!(e instanceof TypeError)||!ghOK()){toast(trkNet(e));return false}}}
- if(!ghOK()){toast('Add the GitHub repo and token in Settings first.');return false}
+ if(!ghOK()){toast('Set up sync in Settings first (GitHub, or the Cloudflare Worker).');return false}
  const op=Object.assign({id:Date.now().toString(36)+Math.random().toString(36).slice(2,8),o:'trakt',t:Date.now(),key:id,imdb:t.imdb},x);
  applyOp(D,op);const P=LS('ops')||[];P.push(op);LS('ops',P);flush(true);toast((del?'Removed':'Marked')+' here. The laptop updates Trakt on its next Resync.');return true}
 async function tmj(p){const bt=D.tm.length>50,r=await fetch('https://api.themoviedb.org/3'+p+(bt?'':(p.includes('?')?'&':'?')+'api_key='+encodeURIComponent(D.tm)),bt?{headers:{Authorization:'Bearer '+D.tm}}:{});return r.json()}
@@ -940,7 +968,7 @@ async function healthPanel(){const el=$('#hlp');if(!el)return;
  if(!S||demo)add('bad','Library snapshot','Demo data','Add the snapshot link and passphrase above.');
  else{const a=now-(S.updated||0);add(a<72*H?'ok':a<14*24*H?'warn':'bad','Library snapshot',ago(S.updated)||'unknown',nf(Object.keys(S.titles).length)+' titles · '+(D.lists||[]).length+' lists')}
  const P=(LS('ops')||[]).filter(o=>!o.up).length;
- add(!ghOK()?'warn':P?'warn':'ok','Phone edits',!ghOK()?'GitHub not set up':P?P+' waiting to upload':'All uploaded','List sync '+(LS('lsx')?'on':'off'));
+ add(!ghOK()?'warn':P?'warn':'ok','Phone edits',!ghOK()?'Sync not set up':P?P+' waiting to upload':'All uploaded','List sync '+(LS('lsx')?'on':'off'));
  {const bl=LS('bklast'),bd=bl?(now-bl)/864e5:0;add(!bl||bd>7?'warn':'ok','Backup',bl?ago(bl):'Never',!bl?'Export a backup file in Settings':bd>7?'Older than a week':'')}
  {const cl=LS('cbklast'),cf=LS('cbfail'),cd=cl?(now-cl)/864e5:99,cc=cbCfg();add(cf===401?'bad':(!cl||cd>3)?'warn':'ok','Cloud backup',cl?ago(cl):'Never',cf===401?'The Worker rejected the secret':!cl?(cc.u&&cc.s?'Not backed up yet':'Optional: set up in Settings > Backup'):cd>3?'Older than 3 days':'Encrypted copy on your Worker')}
  if(!trkOK())add('warn','Trakt','Not connected','');
@@ -972,7 +1000,7 @@ function selBind(rows){const ids=rows.map(r=>r[0]);selUpd();
 function pickList(h,skip,cb){const ov=document.createElement('div');ov.className='sh';document.body.appendChild(ov);const close=()=>ov.remove(),ls=(D.lists||[]).filter(l=>l.id!==skip);
  ov.innerHTML=`<div class="sb"></div><div class="sp"><h4>${esc(h)}</h4>${ls.map(l=>`<button class="lr" data-l="${esc(l.id)}">${ic(l.kind==='tv'?'tv':'film')}<span>${esc(l.name)}</span></button>`).join('')||'<div class="empty">No other lists.</div>'}</div>`;
  ov.querySelector('.sb').onclick=close;ov.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{close();cb((D.lists||[]).find(x=>x.id===b.dataset.l))})}
-function bulkList(move){const ids=[...selS];if(!ids.length)return;if(!ghOK()){toast('Add the GitHub repo and token in Settings first.');return}
+function bulkList(move){const ids=[...selS];if(!ids.length)return;if(!ghOK()){toast('Set up sync in Settings first (GitHub, or the Cloudflare Worker).');return}
  const cur=CL&&(D.lists||[]).find(x=>x.id===CL.id);
  pickList((move?'Move ':'Add ')+ids.length+(ids.length===1?' title to':' titles to'),move&&cur?cur.id:'',tl=>{if(!tl)return;let ok=0,sk=0;const pre=tl.kind==='tv'?'tv:':'movie:';
   ids.forEach(k=>{if((tl.kind&&String(k).indexOf(pre)!==0)||!ELIG.test(k)){sk++;return}
