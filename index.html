@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- Vault app @version 2026.11.30-radar22: radar header: Everyone ring no longer clipped; celebrities with titles on the current tab move to the left (muted last); Hidden/Options/Refresh plus a new Search button moved into the page's top bar (search field opens on tap, closes with the X); tab bar about 0.7x height (one line). Prev radar21: radar header redesigned: status line with icon buttons (Hidden, Options, Refresh), 3-tab segmented control with sliding highlight and big counts, story-style celebrity avatars (scroll position kept, selected one scrolls into view), cleaner search pill, no more visible scrollbars or overflow. Prev radar20: radar cards: removed the 'global date' text; rating now reads '★ 5.7  IMDb · 40 votes' (gold score, quieter source and votes). Prev radar19: radar cards: the download icon is now a watchlist bookmark (outline, filled yellow when the title is on the To be downloaded list) and the two icons sit higher so they no longer touch the card's bottom edge. Prev radar18: backup (file and cloud) now also includes My ratings (myr) and celebrity sync markers (pfsy), merged so newer local data wins. Prev radar17: Spotlight theme removed; only Classic and Glassy (formerly Spotlight + trailer) remain, Glassy is the default (old Spotlight / Spotlight + trailer choices map to Glassy). Prev radar16: trailer top-right buttons now clickable (the page's top bar was covering them), play/pause only from the centre button (tapping the video just shows the controls), poster trailer button and bottom trailer removed on the Spotlight + trailer theme. Prev radar15: trailer fixes (box no longer overflows the screen edges, heart hidden while playing, single clean play/pause indicator that covers YouTube's own). Prev radar14: third title-page theme 'Spotlight + trailer' (tap the backdrop or its play button to play the trailer in place). Prev radar13: trailer box 4px corners, progress bar YouTube red. Prev radar12: trailer box now square-cornered. Prev radar11: trailer mute/fullscreen icons redrawn as thin outline icons, mute icon red when muted. Prev radar10: trailer iframe oversized and clipped so YouTube's own title/channel/logo/share/thumbnail overlays (start, pause, resume) are cropped out. Prev radar9: trailer gestures (tap play/pause, double tap skip 10s, hold for 2x) and a hairline progress bar on the bottom edge. Prev radar8: cleaner custom trailer player (no YouTube chrome; tap to play/pause, thin progress bar, mute, fullscreen; used on the radar and on movie/series pages). Prev radar7: inline trailer player at the bottom of movie and series pages (Vault title pages and preview pages). Prev radar6: radar upgrade (pull-to-refresh guard, backup of all radar state, To be downloaded button, dropped/cancelled/unconfirmed handling, digital date, watch progress, per-celebrity mute, tappable names, In Vault badge, favourites sort/filter + laptop sync via the fav channel). Prev radar5: region button removed, radar fixed to US dates. Prev radar4: radar hides voice-only roles and animation by default, one-tap Hide with undo, Hidden list; favourites show role on 2nd line. Prev radar3: radar upgrade (season-verified TV, local air times, filters/sort/search/hide, TBA, caching+retry). Prev radar2: Celebrity radar (#/radar) restyled AMOLED (black, gold accents, poster cards, face stacks); gold Radar chip + Celebrity radar card on home; link on Favourite celebrities -->
+<!-- Vault app @version 2026.11.30-radar27: Celebrity radar (TV only): next-episode and new-series dates/times now come from Trakt's public calendar (1 request, next 33 days, cached 6h, needs Trakt connected) with TMDB as the fallback for shows the calendar misses or when Trakt is unreachable; movies unchanged. Prev radar26: Upcoming page: Trakt shows now take their next-episode dates from your Trakt calendar (1 request, next 33 days, cached 6h; also adds shows you follow on Trakt's watchlist); TMDB is the fallback for shows further out and supplies posters (cached). Prev radar25: Upcoming page now also lists next episodes of every show in your Trakt (not dropped) that is not already in the Vault; dates come from TMDB, cached on the phone (12h; ended shows 7 days), rows open the show's preview page. Prev radar24: radar page title renamed to 'Celeb radar' and set to 0.75x size (16.5px). Prev radar23: radar no longer blinks or jumps to the top (background cloud sync no longer re-renders the radar page; it only refreshes the list in place, and every radar repaint keeps your scroll position). Prev radar22: radar header: Everyone ring no longer clipped; celebrities with titles on the current tab move to the left (muted last); Hidden/Options/Refresh plus a new Search button moved into the page's top bar (search field opens on tap, closes with the X); tab bar about 0.7x height (one line). Prev radar21: radar header redesigned: status line with icon buttons (Hidden, Options, Refresh), 3-tab segmented control with sliding highlight and big counts, story-style celebrity avatars (scroll position kept, selected one scrolls into view), cleaner search pill, no more visible scrollbars or overflow. Prev radar20: radar cards: removed the 'global date' text; rating now reads '★ 5.7  IMDb · 40 votes' (gold score, quieter source and votes). Prev radar19: radar cards: the download icon is now a watchlist bookmark (outline, filled yellow when the title is on the To be downloaded list) and the two icons sit higher so they no longer touch the card's bottom edge. Prev radar18: backup (file and cloud) now also includes My ratings (myr) and celebrity sync markers (pfsy), merged so newer local data wins. Prev radar17: Spotlight theme removed; only Classic and Glassy (formerly Spotlight + trailer) remain, Glassy is the default (old Spotlight / Spotlight + trailer choices map to Glassy). Prev radar16: trailer top-right buttons now clickable (the page's top bar was covering them), play/pause only from the centre button (tapping the video just shows the controls), poster trailer button and bottom trailer removed on the Spotlight + trailer theme. Prev radar15: trailer fixes (box no longer overflows the screen edges, heart hidden while playing, single clean play/pause indicator that covers YouTube's own). Prev radar14: third title-page theme 'Spotlight + trailer' (tap the backdrop or its play button to play the trailer in place). Prev radar13: trailer box 4px corners, progress bar YouTube red. Prev radar12: trailer box now square-cornered. Prev radar11: trailer mute/fullscreen icons redrawn as thin outline icons, mute icon red when muted. Prev radar10: trailer iframe oversized and clipped so YouTube's own title/channel/logo/share/thumbnail overlays (start, pause, resume) are cropped out. Prev radar9: trailer gestures (tap play/pause, double tap skip 10s, hold for 2x) and a hairline progress bar on the bottom edge. Prev radar8: cleaner custom trailer player (no YouTube chrome; tap to play/pause, thin progress bar, mute, fullscreen; used on the radar and on movie/series pages). Prev radar7: inline trailer player at the bottom of movie and series pages (Vault title pages and preview pages). Prev radar6: radar upgrade (pull-to-refresh guard, backup of all radar state, To be downloaded button, dropped/cancelled/unconfirmed handling, digital date, watch progress, per-celebrity mute, tappable names, In Vault badge, favourites sort/filter + laptop sync via the fav channel). Prev radar5: region button removed, radar fixed to US dates. Prev radar4: radar hides voice-only roles and animation by default, one-tap Hide with undo, Hidden list; favourites show role on 2nd line. Prev radar3: radar upgrade (season-verified TV, local air times, filters/sort/search/hide, TBA, caching+retry). Prev radar2: Celebrity radar (#/radar) restyled AMOLED (black, gold accents, poster cards, face stacks); gold Radar chip + Celebrity radar card on home; link on Favourite celebrities -->
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#000000"><link rel="manifest" href="manifest.json">
@@ -376,6 +376,8 @@ html.rdon,html.rdon body{overscroll-behavior-y:contain}
 #rdq:focus{outline:0;border-color:rgba(240,184,74,.6);box-shadow:0 0 0 3px rgba(240,184,74,.12)}
 .rdop{background:rgba(255,255,255,.035);border-color:rgba(255,255,255,.08);border-radius:20px}
 
+/* radar24 */
+html.rdon header h1{font-size:16.5px}
 /* radar22 */
 .rdppl{margin:0 0 4px;padding:12px 8px;scroll-padding:0 8px}
 .rdm{padding:0 2px 10px}
@@ -555,7 +557,7 @@ async function castLoad(id,t){const el=$('#zcast');if(!el||(typeof demo!=='undef
  if(!e||!e.l.length){el.innerHTML='';return}
  const tot=tv?(+t.ep||0):0,ini=n=>n.split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0]).join('').toUpperCase();
  el.innerHTML=`<div class="sc2"><div class="dhd zch"><h3>Cast</h3><i class="zcl"></i></div><div class="zcs">${e.l.map((p,i)=>`<a class="zcp" style="--i:${i}" href="#/person/${p.i}">${PF()[p.i]?`<span class="zcv">${HRT}</span>`:''}<span class="zcf"><b>${esc(ini(p.n))}</b>${p.p?`<img loading="lazy" alt="" src="https://image.tmdb.org/t/p/w185${esc(p.p)}" onerror="this.remove()">`:''}</span><span class="zcn">${esc(p.n)}</span>${p.c?`<span class="zcc">${esc(p.c)}${p.x?` +${p.x}`:''}</span>`:''}${tv&&p.e?`<span class="zcx">${p.e>=1&&tot>=p.e?p.e+' of '+tot:p.e} ${p.e===1&&!(tot>=p.e)?'episode':'episodes'}</span>`:''}</a>`).join('')}</div></div>`}
-const APP_V='2.9.0 · 30 Nov 2026';
+const APP_V='2.9.1 · 30 Nov 2026';
 function settings(){const s=LS('cfg')||{},pf=LS('pref')||{},eyeS='<svg viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',
  kr=(id,v,pw,test,ac)=>`<div class="zkr"><input id="${id}" ${pw?'type="password"':''} value="${esc(v||'')}" autocomplete="${ac||'off'}" autocapitalize="none">${pw?`<button type="button" class="zbt eye" data-eye="${id}" aria-label="Show">${eyeS}</button>`:''}${test?`<button type="button" class="zbt" data-test="${test}">Test</button>`:''}</div>${test?`<div class="zres" id="zr-${test}"></div>`:''}`;
  app.innerHTML=`<header><button class="ib" id="b">${ic('back')}</button><h1>Settings</h1></header><main><div class="zset"><div class="zscard"><h3>App</h3><div class="zssd">Vault ${APP_V}</div><div class="zsb one"><button class="btn g" id="upd">Update app now</button></div><div class="msg" id="updm">Reloads the newest version. Your lists, keys and edits stay.</div></div>
@@ -1045,20 +1047,48 @@ async function enrRun(){if(enrBusy){enrAgain=1;return}if(typeof demo!=='undefine
 let selm=0;const selS=new Set(),UPM={m:'w'};
 function shell(title,body){app.innerHTML=`<header><button class="ib" id="b" aria-label="Back">${ic('back')}</button><h1>${esc(title)}</h1></header><main>${body}</main>`;$('#b').onclick=()=>history.length>1?history.back():location.hash='#/'}
 // ---------- Upcoming ----------
-function upcoming(){
+let UPC=null,UPB=0,UPK=null;
+function upTL(){if(!TW)return[];const V=new Set(),dr=new Set(TW.dr||[]),dd=TW.dd||{},out=[],seen=new Set();for(const id in D.titles){const t=D.titles[id];if(t&&t.kind==='tv'&&t.imdb)V.add(t.imdb)}
+ const add=(k,x)=>{if(seen.has(k)||V.has(k)||dr.has(k)||dd[k])return;seen.add(k);out.push({k,x})};
+ if(TW.sh)Object.keys(TW.sh).forEach(k=>{const x=TW.sh[k];if(x&&x.c>0&&(x.t||/^tt/.test(k)))add(k,x)});
+ if(UPK)Object.keys(UPK.m).forEach(k=>add(k,{t:UPK.m[k].id,n:UPK.m[k].n,w:null}));
+ return out}
+function upRe(){if(/#\/upcoming/.test(location.hash)){const y=scrollY;upcoming(1);window.scrollTo(0,y)}}
+async function upCal(){if(!trkOK())return;let K=null;try{K=await trkIdb('upcal')}catch(e){}if(K&&K.v===1&&Date.now()-K.t<216e5){UPK=K;return}
+ try{const z=new Date();z.setDate(z.getDate()-1);const ds=z.getFullYear()+'-'+p2(z.getMonth()+1)+'-'+p2(z.getDate()),r=await trkReq('/calendars/my/shows/'+ds+'/33?extended=full'),j=await r.json(),m={};
+  j.forEach(it=>{const sh=it.show||{},g=sh.ids||{},e=it.episode||{},k=g.imdb||(g.tmdb?'tmdb:'+g.tmdb:(g.trakt?'trakt:'+g.trakt:''));if(!k||!it.first_aired||!e.season)return;const o=new Date(it.first_aired);if(isNaN(o))return;
+   const d=o.getFullYear()+'-'+p2(o.getMonth()+1)+'-'+p2(o.getDate()),c=m[k];if(c&&c.d<=d)return;m[k]={d,s:e.season,e:e.number,en:e.title||'',id:+g.tmdb||0,n:sh.title||'',net:sh.network||''}});
+  UPK={v:1,t:Date.now(),m};await trkIdb('upcal',UPK)}catch(e){if(K&&K.v===1)UPK=K}}
+async function upFetch(){if(UPB||typeof demo!=='undefined'&&demo||!navigator.onLine)return;UPB=1;let ch=0;
+ try{if(!UPC)UPC=(await trkIdb('upn'))||{};await upCal();const L=upTL(),C=UPC,H=36e5,now=Date.now(),hp=e=>!!(e&&(e.pf||e.po));
+  L.forEach(({k})=>{const c=UPK&&UPK.m[k],e=C[k];if(c){const o=C[k]=e||{id:c.id,n:c.n,po:'',st:'',net:'',pf:0};Object.assign(o,{ne:c.d,s:c.s,e:c.e,en:c.en,t:now,id:o.id||c.id,n:o.n||c.n,net:o.net||c.net,cal:1,pf:hp(o)?1:0});ch++}else if(e&&e.cal){delete e.cal;e.t=0}});
+  if(ch)upRe();
+  const need=L.filter(({k})=>{const e=C[k];if(!e)return true;if(e.cal)return!hp(e);const ttl=e.ne?12*H:(e.st==='Ended'||e.st==='Canceled'?168*H:24*H);return now-e.t>ttl});let i=0;
+  const run=async()=>{while(i<need.length){const{k,x}=need[i++];if(!/#\/upcoming/.test(location.hash))return;
+   try{let id=x.t||(C[k]&&C[k].id);if(!id){const f=await tmj('/find/'+k+'?external_source=imdb_id');id=f&&f.tv_results&&f.tv_results[0]&&f.tv_results[0].id}
+    if(!id){C[k]={t:Date.now(),id:0};continue}const j=await tmj('/tv/'+id);if(!j||!j.id)continue;const n=j.next_episode_to_air,o=C[k];
+    if(o&&o.cal){o.po=j.poster_path||'';o.st=j.status||'';o.net=o.net||((j.networks||[])[0]||{}).name||'';o.pf=1}
+    else C[k]={t:Date.now(),id:j.id,n:j.name||x.n||'',po:j.poster_path||'',st:j.status||'',net:((j.networks||[])[0]||{}).name||'',ne:n&&n.air_date?n.air_date:'',s:n?n.season_number:0,e:n?n.episode_number:0,en:n?n.name||'':'',pf:1};
+    ch++;if(ch%10===0)upRe()}catch(e){}}};
+  await Promise.all([run(),run(),run(),run()]);await trkIdb('upn',C)}catch(e){}
+ UPB=0;upRe()}
+function upcoming(noFetch){
  const DAY=864e5,z=new Date();z.setHours(0,0,0,0);const T0=z.getTime(),rows=[];
  for(const id in D.titles){const t=D.titles[id];if(!t||t.kind!=='tv'||!t.ne||!t.nn)continue;
   if(t.tst==='ended'||t.tst==='canceled')continue;
   if(UPM.m==='w'){const s=wst(t);if(s!=='p'&&s!=='w')continue}else if(wst(t)==='d')continue;
   const d=new Date(t.ne+'T00:00:00').getTime();if(!(d>=T0-DAY))continue;rows.push({id,t,d})}
- rows.sort((a,b)=>a.d-b.d||String(a.t.title).localeCompare(b.t.title));
+ const TL=upTL();if(TL.length){const C=UPC||{};TL.forEach(({k,x})=>{const e=C[k];if(!e||!e.ne||e.st==='Ended'||e.st==='Canceled')return;const d=new Date(e.ne+'T00:00:00').getTime();if(d>=T0-DAY)rows.push({tr:1,d,k,x,e})})}
+ if(!noFetch)upFetch();
+ const ttl=r=>r.tr?String(r.e.n||r.x.n||''):String(r.t.title);rows.sort((a,b)=>a.d-b.d||ttl(a).localeCompare(ttl(b)));
  const lab=d=>{const n=Math.round((d-T0)/DAY);if(n<0)return'Yesterday';if(n===0)return'Today';if(n===1)return'Tomorrow';const o=new Date(d);return n<7?o.toLocaleDateString(undefined,{weekday:'long'}):o.toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short',year:o.getFullYear()===z.getFullYear()?undefined:'numeric'})};
  const rel=d=>{const n=Math.round((d-T0)/DAY);return n<0?'aired':n===0?'today':n===1?'tomorrow':'in '+n+' days'};
  let last='',h='';
- rows.forEach(r=>{const l=lab(r.d);if(l!==last){h+=`<div class="zugh">${esc(l)}</div>`;last=l}const t=r.t,m=/^S(\d+)E(\d+)$/.exec(t.nn);
+ rows.forEach(r=>{const l=lab(r.d);if(l!==last){h+=`<div class="zugh">${esc(l)}</div>`;last=l}if(r.tr){const e=r.e,w=r.x.w;h+=`<a class="zup" href="#/film/tv/${e.id}"><div class="zupp"><div class="po">${e.po?`<img loading="lazy" src="${RIMG}w154${esc(e.po)}" alt="">`:esc(e.n||r.x.n||'')}</div></div><div class="zupi"><b>${esc(e.n||r.x.n||'')}</b><span class="zupe">${e.s&&e.e?'S'+p2(e.s)+'E'+p2(e.e):esc(e.en)}</span><small>${[e.net,w?'You are at S'+p2(w[0])+'E'+p2(w[1]):''].filter(Boolean).map(esc).join(' · ')}</small></div><div class="zupd">${esc(rel(r.d))}</div></a>`;return}
+  const t=r.t,m=/^S(\d+)E(\d+)$/.exec(t.nn);
   h+=`<a class="zup" href="#/title/${encodeURIComponent(r.id)}"><div class="zupp">${poster(t)}</div><div class="zupi"><b>${esc(t.title)}</b><span class="zupe">${m?'S'+p2(+m[1])+'E'+p2(+m[2]):esc(t.nn)}</span><small>${[t.net,t.wu&&t.wu[0]?'You are at S'+p2(t.wu[0])+'E'+p2(t.wu[1]):''].filter(Boolean).map(esc).join(' · ')}</small></div><div class="zupd">${esc(rel(r.d))}</div></a>`});
  const chips=`<div class="bar"><button class="chip ${UPM.m==='w'?'on':''}" data-um="w">Watching</button><button class="chip ${UPM.m==='a'?'on':''}" data-um="a">All shows</button></div>`;
- shell('Upcoming',chips+(rows.length?h:`<div class="empty">No upcoming episodes found.${UPM.m==='w'?' Try All shows.':''}<br><span class="mu" style="font-size:13px">Dates come from TMDB info that this phone fetches in the background.</span></div>`));
+ shell('Upcoming',chips+(UPB?'<div class="mu" style="font-size:12px;padding:0 2px 8px">Checking your Trakt shows…</div>':'')+(rows.length?h:`<div class="empty">No upcoming episodes found.${UPM.m==='w'?' Try All shows.':''}<br><span class="mu" style="font-size:13px">Dates come from TMDB info that this phone fetches in the background.</span></div>`));
  document.querySelectorAll('[data-um]').forEach(b=>b.onclick=()=>{UPM.m=b.dataset.um;upcoming()})}
 // ---------- Stats ----------
 async function stats(){
@@ -1357,9 +1387,10 @@ function rdrBuild(C,rg,S){S=S||rdrS();const F=PF(),A=rdrMerge(C,F,S),t0=rdrToday
    x.date=dt;x.sig=k;x.sv=dt;const n=rdrDiff(dt);if(n>0&&/-01-01$/.test(dt))x.ph=1;
    if(n>0)o.soon.push(x);else if(n>=-S.cw){if(d&&!d.th&&(d.ot||d.pm)){x.tag='New on TV / streaming';o.tv.push(x)}else o.cin.push(x)}return}
   if(!d){if(!x.dt){x.date='';x.tba=1;x.sig=k;x.sv='';o.soon.push(x)}return}
-  const ne=d.nx,le=d.lx,fd=d.dt,sc=d.sc;
-  if(fd&&fd>t0){const cv=rdrCv(fd,d);x.date=cv.d;x.at=cv.t;x.tag='New series';x.sig=k+'/S1';x.sv=x.date;o.soon.push(x);return}
-  const cvn=ne?rdrCv(ne.d,d):null,cvl=le?rdrCv(le.d,d):null,nn=cvn?rdrDiff(cvn.d):null,ln=cvl?rdrDiff(cvl.d):null;let e=null,cv=null,md='';
+  let tk=C.K&&C.K.m?C.K.m[x.i]:null;if(tk&&(isNaN(new Date(tk.ts))||rdrIso(new Date(tk.ts))<t0||d.st==='Ended'||d.st==='Canceled'))tk=null;
+  const ne=tk?{d:tk.ts.slice(0,10),s:tk.s,e:tk.e,n:tk.n}:d.nx,le=d.lx,fd=d.dt,sc=d.sc;
+  if(fd&&fd>t0){const cv=(tk&&tk.s===1&&tk.e===1&&rdrTkc(tk,d))||rdrCv(fd,d);x.date=cv.d;x.at=cv.t;x.tag='New series';x.sig=k+'/S1';x.sv=x.date;o.soon.push(x);return}
+  const cvn=ne?((tk&&rdrTkc(tk,d))||rdrCv(ne.d,d)):null,cvl=le?rdrCv(le.d,d):null,nn=cvn?rdrDiff(cvn.d):null,ln=cvl?rdrDiff(cvl.d):null;let e=null,cv=null,md='';
   if(ne&&nn>=0&&nn<=S.tw){e=ne;cv=cvn;md='n'}else if(le&&ln<=0&&ln>=-S.tw){e=le;cv=cvl;md='l'}else if(ne&&nn>S.tw){e=ne;cv=cvn;md='s'}
   if(!e)return;
   const pe=(!sc||sc.s!==e.s||!sc.ok)?x.pe.slice():x.pe.filter(p=>(p.d!=='Acting'&&p.d!=='Directing')||sc.ids.indexOf(p.i)>-1);
@@ -1370,13 +1401,17 @@ function rdrBuild(C,rg,S){S=S||rdrS();const F=PF(),A=rdrMerge(C,F,S),t0=rdrToday
  const dk=x=>x.date||'9999-12-31',dc=(a,b)=>dk(a).localeCompare(dk(b))||String(a.t).localeCompare(String(b.t));
  o.soon.sort(dc);o.cin.sort((a,b)=>dc(b,a));o.tv.sort((a,b)=>(b.nxt?1:0)-(a.nxt?1:0)||(a.nxt?dc(a,b):dc(b,a)));return o}
 async function rdrJ(p){let e;for(let i=0;i<3;i++){try{const j=await tmj(p);if(j&&j.status_code===25){await rdrWait(1400*(i+1));continue}if(j&&j.status_code===7){RDEK=1;return null}return j}catch(x){e=x;await rdrWait(500*Math.pow(2,i))}}throw e||'rl'}
-async function rdrLoad(){const[m,p,c,t]=await Promise.all([trkIdb('rdr'),trkIdb('rdrp'),trkIdb('rdrm'),trkIdb('rdrt')]);const C=m&&m.v===3?{v:3,t:m.t||0,mo:m.mo||0,P:p||{},M:c||{},T:t||{}}:{v:3,t:0,mo:0,P:{},M:{},T:{}};C.d={};return C}
+async function rdrLoad(){const[m,p,c,t,k]=await Promise.all([trkIdb('rdr'),trkIdb('rdrp'),trkIdb('rdrm'),trkIdb('rdrt'),trkIdb('rdrk')]);const C=m&&m.v===3?{v:3,t:m.t||0,mo:m.mo||0,P:p||{},M:c||{},T:t||{}}:{v:3,t:0,mo:0,P:{},M:{},T:{}};C.d={};C.K=k&&k.v===1&&k.m?k:null;return C}
+async function rdrTk(C,force){if(!trkOK())return;try{if(C.K&&!force&&Date.now()-C.K.t<216e5)return;const z=new Date();z.setDate(z.getDate()-1);const r=await trkReq('/calendars/all/shows/'+rdrIso(z)+'/33'),j=await r.json(),m={},t0=rdrToday();
+ if(!Array.isArray(j))return;j.forEach(it=>{const sh=it.show||{},e=it.episode||{},id=sh.ids&&sh.ids.tmdb;if(!id||!it.first_aired||!e.season||!e.number)return;const o=new Date(it.first_aired);if(isNaN(o)||rdrIso(o)<t0)return;const c=m[id];if(c&&c.ts<=it.first_aired)return;m[id]={ts:it.first_aired,s:e.season,e:e.number,n:e.title||''}});
+ C.K={v:1,t:Date.now(),m};await trkIdb('rdrk',C.K)}catch(e){}}
+const rdrTkc=(tk,d)=>{const o=new Date(tk.ts);if(isNaN(o))return null;if(/T00:00:00(\.0+)?Z$/.test(tk.ts))return rdrCv(tk.ts.slice(0,10),d);return{d:rdrIso(o),t:o.toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'})}};
 async function rdrSave(C){const w=[trkIdb('rdr',{v:3,t:C.t,mo:C.mo})];if(C.d.p)w.push(trkIdb('rdrp',C.P));if(C.d.m)w.push(trkIdb('rdrm',C.M));if(C.d.t)w.push(trkIdb('rdrt',C.T));await Promise.all(w)}
 async function rdrRefresh(force,prog){
  if(rdrBusy||typeof demo!=='undefined'&&demo||!D.tm||!navigator.onLine)return false;
  const F=PF(),ids=Object.keys(F),S=rdrS();rdrBusy=1;let ok=true;RDEK=0;
  try{
-  const C=await rdrLoad();Object.keys(C.P).forEach(k=>{if(!F[k]){delete C.P[k];C.d.p=1}});
+  const C=await rdrLoad();await rdrTk(C,force);Object.keys(C.P).forEach(k=>{if(!F[k]){delete C.P[k];C.d.p=1}});
   const H=36e5,now=Date.now(),t0=rdrToday(),lo=rdrAdd(t0,-120),tvLo=rdrAdd(t0,-4400),recent=rdrAdd(t0,-400);
   const pool=async(list,fn)=>{let n=0;const w=async()=>{while(n<list.length){const x=list[n++];try{await fn(x)}catch(e){ok=false}}};await Promise.all([w(),w(),w(),w()])};
   const needP=ids.filter(id=>force||!C.P[id]||now-C.P[id].t>12*H);let dn=0,tot=needP.length;
@@ -1505,7 +1540,9 @@ function rdrOpts(){const e=$('#rdo');if(!e)return;if(!RDR.opt){e.innerHTML='';re
 function rdrSigs(O,lim){const s={};['soon','cin','tv'].forEach(k=>O[k].forEach(x=>{if(!x.sig)return;if(lim&&(x.tba||rdrDiff(x.date)>lim))return;s[x.sig]=x.sv||''}));return s}
 function rdrSeen(){try{if(!RDOUT)return;LS('rdrs',{v:2,t:Date.now(),k:rdrSigs(RDOUT)});const e=$('#rdd');if(e)e.hidden=true}catch(e){}}
 async function rdrDot(){try{const e=$('#rdd'),q=$('#rdn');if(!e&&!q)return;const s=LS('rdrs');if(!s||!s.k||s.v!==2){if(e)e.hidden=true;return}const C=await rdrLoad();if(!C.t){if(e)e.hidden=true;return}const n=rdrSigs(rdrBuild(C,rdrRegion(),Object.assign(rdrS(),{sh:0})),60),c=Object.keys(n).filter(k=>!(k in s.k)||s.k[k]!==n[k]).length;if(e)e.hidden=!c;if(q)q.textContent=c?' · '+c+' new':''}catch(x){}}
-function rdrPaint(){const el=$('#rdl'),hd=$('#rdh');if(!el||!hd)return;const C=RDC;
+function rdrRe(){if(location.hash.indexOf('/radar')<0)return false;try{if(RDOUT&&$('#rdl')&&!RDR.vw)rdrList()}catch(e){}return true}
+function rdrPaint(){const y=scrollY;try{rdrPaint0()}finally{window.scrollTo(0,y)}}
+function rdrPaint0(){const el=$('#rdl'),hd=$('#rdh');if(!el||!hd)return;const C=RDC;
  if(!C||!C.P){hd.innerHTML='';el.innerHTML='<div class="empty">Could not load the radar yet.<br><span class="mu" style="font-size:13px">Check your TMDB key and connection, then tap Refresh.</span></div>';rdrStat();return}
  if(RDR.vw){const L=rdrHidList();hd.innerHTML='<div class="bar rdbar"><button type="button" class="rdc on" id="rdbk">← Back to radar</button>'+(L.length>1?'<button type="button" class="rdp" id="rdua">Unhide all</button>':'')+'</div>';
   el.innerHTML=L.length?L.map(x=>`<div class="rdhr"><span class="rdhn"><b>${esc(x.t)}</b><span>${x.m==='tv'?'Series':'Film'}${x.y?' · '+x.y:''}</span></span><button type="button" class="rdp" data-uh="${esc(x.k)}">Unhide</button></div>`).join(''):'<div class="empty">Nothing hidden.<br><span class="mu" style="font-size:13px">Tap the eye icon on a card to hide it.</span></div>';
@@ -1532,7 +1569,7 @@ async function rdrGo(force){const live=()=>!!$('#rdl')&&location.hash.indexOf('/
 async function radar(){
  document.documentElement.classList.add('rdon');try{pfSync()}catch(e){}
  const s=LS('rdrs');RDPREV=s&&s.v===2?s.k:null;RDR.ch=0;RDR.pg=40;RDR.q='';RDR.sq=0;RDR.pe='';RDR.hz='';RDR.open='';RDR.vw=0;
- shell('Celebrity radar','<div class="rdroot"><div class="rdgl" id="rdgl"></div><div id="rdm" class="rdm"></div><div id="rdo"></div><div id="rdh"></div><div id="rdl"></div></div>');
+ shell('Celeb radar','<div class="rdroot"><div class="rdgl" id="rdgl"></div><div id="rdm" class="rdm"></div><div id="rdo"></div><div id="rdh"></div><div id="rdl"></div></div>');
  {const h=$('header');if(h&&!$('#rdha'))h.insertAdjacentHTML('beforeend','<span class="rdha" id="rdha"></span>')}
  const F=PF(),ids=Object.keys(F),live=()=>!!$('#rdl')&&location.hash.indexOf('/radar')>-1;
  if(!ids.length){$('#rdl').innerHTML='<div class="empty">No favourite celebrities yet.<br><span class="mu" style="font-size:13px">Tap the heart on a celebrity’s page, then come back here.</span><br><a class="chip" href="#/people" style="display:inline-block;margin-top:12px">Manage favourites</a></div>';return}
@@ -1713,8 +1750,8 @@ function ppRender(pid,e,shell,bk){
  const sc=()=>{const b=$('#ppt');if(!b){removeEventListener('scroll',sc);return}b.classList.toggle('sc',scrollY>260)};addEventListener('scroll',sc,{passive:true});sc()}
 
 addEventListener('hashchange',()=>route());
-route();if(cfgOK()&&asOK())sync().then(r=>{if(r===true&&!/settings/.test(location.hash))route(true);setTimeout(cbAuto,2000)});else setTimeout(cbAuto,4000);addEventListener('visibilitychange',()=>{if(document.hidden)cbAuto()});addEventListener('online',()=>{flush();lsFlush()});
-addEventListener('visibilitychange',()=>{if(!document.hidden){flush();lsFlush()}if(!document.hidden&&cfgOK()&&asOK())sync().then(r=>{if(r===true&&!/settings|title/.test(location.hash))route(true)})});
+route();if(cfgOK()&&asOK())sync().then(r=>{if(r===true&&!/settings/.test(location.hash)&&!rdrRe())route(true);setTimeout(cbAuto,2000)});else setTimeout(cbAuto,4000);addEventListener('visibilitychange',()=>{if(document.hidden)cbAuto()});addEventListener('online',()=>{flush();lsFlush()});
+addEventListener('visibilitychange',()=>{if(!document.hidden){flush();lsFlush()}if(!document.hidden&&cfgOK()&&asOK())sync().then(r=>{if(r===true&&!/settings|title/.test(location.hash)&&!rdrRe())route(true)})});
 setTimeout(()=>{try{pfSync()}catch(e){}},2500);setTimeout(()=>enrKick(0),3000);addEventListener('visibilitychange',()=>{if(!document.hidden)enrKick(3000)});
 if(LS('tb')!==11){LS('tlast',0);LS('tb',11)}
 const trkStale=()=>trkOK()&&S&&(Date.now()-(LS('tlast')||0)>216e5||(S.updated||0)>(LS('tlast')||0));setTimeout(()=>{if(trkStale())trkRefresh(true)},2500);addEventListener('visibilitychange',()=>{if(!document.hidden&&trkStale())trkRefresh(true)});
